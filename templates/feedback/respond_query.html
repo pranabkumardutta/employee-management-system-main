@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block title %}Respond to Query{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Query Details & Response</h3>
+            </div>
+            <div class="card-body">
+                <!-- Query Details -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Employee Information</h5>
+                        <div class="mb-2">
+                            <strong>Name:</strong> {{ query.user.get_full_name }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Employee ID:</strong> {{ query.user.employee.employee_id }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Department:</strong> {{ query.user.employee.department|default:"N/A" }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Email:</strong> {{ query.user.email }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Query Information</h5>
+                        <div class="mb-2">
+                            <strong>Category:</strong> {{ query.get_category_display }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Status:</strong>
+                            <span class="status-badge status-{{ query.status }}">
+                                {{ query.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Submitted:</strong> {{ query.created_at|date:"l, M d, Y H:i" }}
+                        </div>
+                        {% if query.status != 'open' %}
+                        <div class="mb-2">
+                            <strong>Last Updated:</strong> {{ query.updated_at|date:"l, M d, Y H:i" }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Query Content -->
+                <div class="mb-4">
+                    <h5>Subject: {{ query.subject }}</h5>
+                    <div class="p-3 bg-light rounded">
+                        {{ query.message }}
+                    </div>
+                </div>
+
+                {% if query.attachment %}
+                <div class="mb-4">
+                    <h5>Attachment</h5>
+                    <div class="p-3 border rounded">
+                        <a href="{{ query.attachment.url }}" target="_blank" class="btn btn-outline-primary">
+                            <i class="fas fa-download me-2"></i>View/Download Attachment
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Response Form -->
+                {% if query.status != 'resolved' %}
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Your Response</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="response" class="form-label">Response Message *</label>
+                                <textarea class="form-control" id="response" name="response" rows="6" required
+                                          placeholder="Provide a detailed response to the employee's query..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="mark_resolved" name="mark_resolved">
+                                    <label class="form-check-label" for="mark_resolved">
+                                        Mark this query as resolved
+                                    </label>
+                                    <div class="form-text">Check this if your response fully addresses the employee's concern.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-paper-plane me-2">Send Response</i>
+                                </button>
+                                {% if query.status == 'open' %}
+                                <a href="{% url 'respond-to-query' query.id %}" class="btn btn-warning" onclick="return confirm('Are you sure you want to start working on this query?')">
+                                    <i class="fas fa-clock me-2"></i>Start Working on This
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'view-team-queries' %}" class="btn btn-outline-secondary ms-auto">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Queries
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Previous Responses -->
+                <div class="mb-4">
+                    <h5>Response History</h5>
+                    <div class="timeline">
+                        {% for response in query.responses.all %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Response from {{ response.responder.get_full_name }}</strong>
+                                    <small class="text-muted">{{ response.created_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                                <div class="mt-2">
+                                    {{ response.response }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Query Resolved</strong>
+                                    <small class="text-muted">{{ query.updated_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <a href="{% url 'query-detail' query.id %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Queries
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #dee2e6;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Login - Employee Management System{% endblock %}
+
+{% block body_class %} class="login-page"{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row vh-100">
+        <!-- Welcome Section (60% width) -->
+        <div class="col-lg-7 col-md-6 d-none d-md-flex align-items-center justify-content-center welcome-section">
+            <div class="text-center">
+                <h2 class="display-5 mb-4">Let's Get Started</h2>
+                <h1 class="display-3 fw-bold mb-4">Welcome Aboard</h1>
+            </div>
+        </div>
+
+        <!-- Login Section (40% width) -->
+        <div class="col-lg-5 col-md-6 d-flex align-items-center justify-content-center">
+            <div class="w-100 px-4" style="max-width: 400px;">
+                <div class="card">
+                    <div class="card-header bg-login text-white text-center py-4">
+                        <h3 class="card-title mb-0 fw-bold">Login</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control form-control-lg" id="email" name="email"
+                                       placeholder="Enter your email" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-semibold">Password</label>
+                                <input type="password" class="form-control form-control-lg" id="password" name="password"
+                                       placeholder="Enter your password" required>
+                            </div>
+
+                            <div class="d-grid mb-3" >
+                                <button type="submit" class="btn btn-primary btn-lg fw-semibold" >Login</button>
+                            </div>
+
+                            <!-- Forgot Password Link -->
+                            <div class="text-center">
+                                <a href="{% url 'forgot-password' %}" class="text-decoration-none" style="color: #0ea5e9; font-weight: 500;">
+                                    Forgot your password?
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- <div class="text-center mt-4">
+                    <small class="text-muted">
+                        <strong>Demo Credentials:</strong><br>
+                        Employee: employee@example.com / password<br>
+                        Manager: manager@example.com / password<br>
+                        HR: hr@example.com / password
+                    </small>
+                </div> -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.welcome-section {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid #e5e7eb;
+}
+
+.bg-login {
+    background: linear-gradient(135deg, #111827 0%, #1f2937 100%) !important;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.welcome-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(0,0,0,0.04)"/><circle cx="75" cy="75" r="1" fill="rgba(0,0,0,0.04)"/><circle cx="50" cy="10" r="0.5" fill="rgba(0,0,0,0.03)"/><circle cx="10" cy="50" r="0.5" fill="rgba(0,0,0,0.03)"/><circle cx="90" cy="30" r="0.5" fill="rgba(0,0,0,0.03)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.1;
+}
+
+.welcome-section .display-3 {
+    color: #111827;
+    text-shadow: none;
+    animation: fadeInUp 1s ease-out;
+}
+
+.welcome-section .display-5 {
+    color: #6b7280;
+    text-shadow: none;
+    animation: fadeInUp 1.2s ease-out;
+}
+
+.welcome-section .lead {
+    animation: fadeInUp 1.4s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+    border: none;
+    font-size: calc(1.5rem * 0.92);
+    color: #ffffff !important;
+}
+
+.card-title {
+    font-size: calc(1.5rem * 0.92);
+}
+
+.form-control {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    background-color: #ffffff;
+    font-size: calc(1.025rem * 0.92);
+}
+
+.form-control:focus {
+    border-color: #111827;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.05);
+}
+
+.form-control-lg {
+    font-size: calc(1.025rem * 0.92);
+    padding: calc(0.75rem * 0.92) calc(1.5rem * 0.92);
+}
+
+.form-label {
+    color: #111827;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: calc(1rem * 0.92);
+}
+
+.btn-primary {
+    background-color: #111827;
+    border-color: #111827;
+    border-radius: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    font-size: calc(1rem * 0.92);
+}
+
+.btn-primary:hover {
+    background-color: #374151;
+    border-color: #374151;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.15);
+}
+
+.btn-lg {
+    padding: calc(0.75rem * 0.92) calc(1.5rem * 0.92);
+    font-size: calc(1.075rem * 0.92);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #000000ac 0%, #0a060f9c 100%);
+    border: none;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .welcome-section {
+        display: none !important;
+    }
+
+    .vh-100 {
+        min-height: 100vh;
+    }
+}
+</style>
+{% endblock %}

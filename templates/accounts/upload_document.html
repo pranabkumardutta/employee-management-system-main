@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Document{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Upload {{ hr_request.document.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Please provide the requested document below.</p>
+
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <strong>Please fix the following errors:</strong>
+                                <ul class="mb-0 mt-2">
+                                    {% for field, errors in form.errors.items %}
+                                        {% for error in errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                            {% if field.widget.input_type == 'hidden' %}
+                                {{ field }}
+                            {% else %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in field.errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if field.help_text %}
+                                        <small class="text-muted d-block mt-1">{{ field.help_text|safe }}</small>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-upload"></i> Submit Document
+                            </button>
+                            <a href="{% url 'document-hub' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Documents</h5>
+                </div>
+                <div class="card-body">
+                    {% if all_my_requests %}
+                        <div class="list-group">
+                            {% for req in all_my_requests %}
+                                <div class="list-group-item">
+                                    {% if req.id == hr_request.id %}
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1"><i class="fas fa-arrow-right text-primary"></i> <strong>{{ req.document.name }}</strong></h6>
+                                                <small class="text-primary"><em>Current</em></small>
+                                            </div>
+                                        </div>
+
+                                    {% elif req.status == 'submitted' or req.status == 'approved' %}
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1"><i class="fas fa-check text-success"></i> {{ req.document.name }}</h6>
+                                                <small class="text-success"><em>{{ req.get_status_display }}</em></small>
+                                            </div>
+                                        </div>
+
+                                    {% else %}
+                                        <a href="{% url 'upload-documents' req.id %}" class="text-decoration-none">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mb-1">{{ req.document.name }}</h6>
+                                                    <span class="badge bg-warning text-dark">{{ req.get_status_display }}</span>
+                                                </div>
+                                                <i class="fas fa-chevron-right text-muted"></i>
+                                            </div>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No document requests at this time.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

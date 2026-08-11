@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Add Employee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Add New Employee</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- User Information -->
+                    <h5 class="mb-3">User Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <div class="form-text">This will be used as the login username.</div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="date_of_birth" class="form-label">Date of Birth *</label>
+                        <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role *</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="">Select Role</option>
+                            <option value="employee">Employee</option>
+                            <option value="manager">Reporting Manager</option>
+                            <option value="hr">HR/Admin</option>
+                        </select>
+                    </div>
+
+                    <!-- Employee Information -->
+                    <h5 class="mb-3 mt-4">Employee Information</h5>
+                    <div class="row">
+                        <!-- <div class="col-md-6 mb-3">
+                            <label for="employee_id" class="form-label">Employee ID *</label>
+                            <input type="text" class="form-control" id="employee_id" name="employee_id" required>
+                        </div> -->
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label">Department *</label>
+                            <input type="text" class="form-control" id="department" name="department" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="designation" class="form-label">Designation *</label>
+                            <input type="text" class="form-control" id="designation" name="designation" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="join_date" class="form-label">Join Date *</label>
+                            <input type="date" class="form-control" id="join_date" name="join_date" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reporting_manager" class="form-label">Reporting Manager</label>
+                        <select class="form-select" id="reporting_manager" name="reporting_manager">
+                            <option value="">Select Reporting Manager</option>
+                            {% for manager in managers %}
+                            <option value="{{ manager.id }}">{{ manager.user.get_full_name }} ({{ manager.employee_id }})</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Only users with Manager role are shown.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number *</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3"></textarea>
+                    </div>
+
+                    <!-- Password -->
+                    <h5 class="mb-3 mt-4">Account Password</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Password *</label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="8">
+                            <div class="form-text">Minimum 8 characters.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm Password *</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required minlength="8">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'manage-employees' %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-success">Add Employee</button>
+                    </div>
+                </form>
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Employee ID will be auto-generated based on the employee's role (EMP for Employee, MGR for Manager, HR for HR/Admin).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

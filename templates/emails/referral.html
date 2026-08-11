@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 8px;">
+        
+        <h2 style="color: #2c3e50;">You've been referred! 🎉</h2>
+        
+        <p>Hello <strong>{{ candidate_name }}</strong>,</p>
+        
+        <p>Great news! <strong>{{ referrer_name }}</strong> thinks you'd be a perfect fit for the <strong>{{ job_title }}</strong> position at our company.</p>
+        
+        <p>To complete your application and allow our HR team to review your profile, please click the button below to upload your resume.</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ completion_url }}" 
+               style="background-color: #0d6efd; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                Complete Application
+            </a>
+        </div>
+        
+        <p style="font-size: 0.9em; color: #666;">
+            If the button doesn't work, you can copy and paste this link into your browser:<br>
+            <a href="{{ completion_url }}">{{ completion_url }}</a>
+        </p>
+        
+        <hr style="border: none; border-top: 1px solid #eaeaea; margin: 20px 0;">
+        
+        <p style="font-size: 0.8em; color: #999; text-align: center;">
+            This is an automated message. Please do not reply to this email.
+        </p>
+    </div>
+</body>
+</html>

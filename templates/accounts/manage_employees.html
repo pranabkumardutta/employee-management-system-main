@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block title %}Manage Employees{% endblock %}
+
+{% block content %}
+<style>
+    /* Premium Dashboard Styling */
+    body { background-color: #f8f9fa; }
+    
+    .dashboard-card {
+        background: #ffffff;
+        border: 1px solid #f1f3f5;
+        border-radius: 0.75rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.02);
+    }
+
+    .form-control, .form-select {
+        border-color: #e9ecef;
+        box-shadow: none !important;
+        background-color: #f8f9fa;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #ced4da;
+        background-color: #ffffff;
+    }
+    
+    /* Icon Button Styling */
+    .action-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 0.375rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+    .action-icon-view { color: #0dcaf0; background: rgba(13, 202, 240, 0.1); }
+    .action-icon-view:hover { color: #fff; background: #0dcaf0; }
+    
+    .action-icon-edit { color: #0d6efd; background: rgba(13, 110, 253, 0.1); }
+    .action-icon-edit:hover { color: #fff; background: #0d6efd; }
+    
+    .action-icon-danger { color: #dc3545; background: rgba(220, 53, 69, 0.1); }
+    .action-icon-danger:hover { color: #fff; background: #dc3545; }
+    
+    .action-icon-success { color: #198754; background: rgba(25, 135, 84, 0.1); }
+    .action-icon-success:hover { color: #fff; background: #198754; }
+</style>
+
+<div class="container-fluid mt-4 mb-5 px-lg-4">
+
+    <div class="mb-4 pb-3 border-bottom d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Employee Directory</h2>
+            <p class="text-muted small mb-0">Manage personnel, roles, and access across the organization.</p>
+        </div>
+        <a href="{% url 'add-employee' %}" class="btn btn-dark fw-medium shadow-sm rounded-2 px-3">
+            <i class="bi bi-person-plus-fill me-1"></i> Add Employee
+        </a>
+    </div>
+
+    <div class="card dashboard-card mb-4 border-0 shadow-sm bg-white">
+        <div class="card-body p-3 px-4">
+            <form method="get" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" class="form-control border-start-0 ps-0" placeholder="Search name or email..." value="{{ request.GET.search }}">
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <select name="role" class="form-select">
+                        <option value="">All Roles</option>
+                        <option value="employee" {% if request.GET.role == 'employee' %}selected{% endif %}>Standard Employee</option>
+                        <option value="manager" {% if request.GET.role == 'manager' %}selected{% endif %}>Manager</option>
+                        <option value="hr" {% if request.GET.role == 'hr' %}selected{% endif %}>HR / Admin</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active Only</option>
+                        <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-100 fw-medium">Filter</button>
+                    {% if request.GET.search or request.GET.role or request.GET.status %}
+                        <a href="?" class="btn btn-light border text-secondary px-3" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card dashboard-card border-0 shadow-sm">
+        <div class="card-body p-0">
+            {% if employees %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4 text-muted small fw-semibold text-uppercase py-3">Employee</th>
+                            <th class="text-muted small fw-semibold text-uppercase py-3">Role</th>
+                            <th class="text-muted small fw-semibold text-uppercase py-3">Department</th>
+                            <th class="text-muted small fw-semibold text-uppercase py-3">Manager</th>
+                            <th class="text-muted small fw-semibold text-uppercase py-3 text-center">Status</th>
+                            <th class="text-muted small fw-semibold text-uppercase py-3">Joined</th>
+                            <th class="pe-4 text-end text-muted small fw-semibold text-uppercase py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 border" style="width: 36px; height: 36px;">
+                                        <i class="bi bi-person text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <span class="fw-bold text-dark d-block" style="font-size: 0.9rem;">{{ employee.user.get_full_name }}</span>
+                                        <span class="text-muted" style="font-size: 0.75rem;">{{ employee.user.email }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <td>
+                                {% if employee.user.role == 'hr' %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2">HR / Admin</span>
+                                {% elif employee.user.role == 'manager' %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle py-1 px-2">Manager</span>
+                                {% else %}
+                                    <span class="badge bg-light text-secondary border py-1 px-2">Employee</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-secondary small fw-medium">{{ employee.department|default:"-" }}</td>
+                            
+                            <td class="text-secondary small">
+                                {% if employee.reporting_manager %}
+                                    {{ employee.reporting_manager.user.get_full_name }}
+                                {% else %}
+                                    <span class="text-muted fst-italic">-</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-center">
+                                {% if employee.is_active %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2"><i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary text-light py-1 px-2"><i class="bi bi-dash-circle me-1" style="font-size: 0.55rem;"></i> Inactive</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-secondary small">{{ employee.join_date|date:"M d, Y" }}</td>
+                            
+                            <td class="pe-4 text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{% url 'view-employee' employee.id %}" class="action-icon action-icon-view" title="View Profile">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'edit-employee' employee.id %}" class="action-icon action-icon-edit" title="Edit Employee">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if employee.is_active %}
+                                        <a href="{% url 'deactivate-employee' employee.id %}" class="action-icon action-icon-danger" title="Deactivate Account" onclick="return confirm('Are you sure you want to deactivate {{ employee.user.get_full_name }}?')">
+                                            <i class="bi bi-person-dash"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'activate-employee' employee.id %}" class="action-icon action-icon-success" title="Reactivate Account" onclick="return confirm('Are you sure you want to reactivate {{ employee.user.get_full_name }}?')">
+                                            <i class="bi bi-person-check"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <div class="card-footer bg-white border-top py-3 d-flex justify-content-center">
+                <nav aria-label="Employee pagination">
+                    <ul class="pagination pagination-sm mb-0 shadow-sm">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link bg-dark border-dark">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link text-dark" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5 bg-light m-3 rounded-3 border border-light">
+                <i class="bi bi-people display-6 text-muted mb-3 d-block"></i>
+                <h6 class="text-dark fw-bold mb-1">No Employees Found</h6>
+                <p class="text-muted small mb-4">No personnel match your current search criteria.</p>
+                {% if request.GET.search or request.GET.role or request.GET.status %}
+                    <a href="?" class="btn btn-light border text-secondary fw-medium shadow-sm">Clear Filters</a>
+                {% else %}
+                    <a href="{% url 'add-employee' %}" class="btn btn-dark fw-medium shadow-sm">Add First Employee</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

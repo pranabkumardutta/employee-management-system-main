@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Submit Query{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Submit a Query or Feedback</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Your Query/Feedback *</label>
+                        <textarea class="form-control" id="message" name="message" rows="6"
+                                  placeholder="Please describe your query or feedback in detail. Be specific about what you need help with or what you'd like to report."
+                                  required></textarea>
+                        <div class="form-text">Minimum 10 characters required</div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> Your query will be submitted to the appropriate team member for response.
+                        {% if user.employee_profile.reporting_manager %}
+                            As an employee, your query will first go to your reporting manager ({{ user.employee_profile.reporting_manager.user.get_full_name }}).
+                        {% else %}
+                            As a manager or HR, your query will be handled by the HR team.
+                        {% endif %}
+                        You will receive a response via the system.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Submit Query</button>
+                        <a href="{% url 'employee-dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Queries -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Your Recent Queries</h5>
+            </div>
+            <div class="card-body">
+                {% if user.queries.all|length > 0 %}
+                    {% for query in user.queries.all|slice:":3" %}
+                    <div class="mb-3 p-3 border rounded">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <small class="text-muted">{{ query.created_at|date:"M d, Y H:i" }}</small>
+                            <span class="status-badge status-{{ query.status }}">
+                                {{ query.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="mb-2">{{ query.message|truncatechars:100 }}</p>
+                        {% if query.response %}
+                        <div class="alert alert-light border">
+                            <strong>Response:</strong> {{ query.response }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <a href="{% url 'query-status' %}" class="btn btn-link">View all queries</a>
+                {% else %}
+                    <p class="text-muted">No queries submitted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

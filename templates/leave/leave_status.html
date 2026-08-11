@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}My Leave Requests{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            {% if viewing_employee %}
+                <h2>{{ employee.user.get_full_name }}'s Leave Requests</h2>
+            {% else %}
+                <h2>My Leave Requests</h2>
+            {% endif %}
+            {% if not viewing_employee %}
+                <a href="{% url 'apply-leave' %}" class="btn btn-primary">Apply for Leave</a>
+            {% endif %}
+        </div>
+
+        <!-- Status Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-primary">{{ pending_count }}</h3>
+                        <p class="mb-0">Pending</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ approved_count }}</h3>
+                        <p class="mb-0">Approved</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-danger">{{ rejected_count }}</h3>
+                        <p class="mb-0">Rejected</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-info">{{ leave_request|length }}</h3>
+                        <p class="mb-0">Total</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Requests Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Leave History</h5>
+            </div>
+            <div class="card-body">
+                {% if leave_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Applied On</th>
+                                    <th>Approved By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for leave in leave_requests %}
+                                <tr>
+                                    <td>{{ leave.id }}</td>
+                                    <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                                    <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                                    <td>{{ leave.start_date|timesince:leave.end_date|cut:" ago" }}</td>
+                                    <td>
+                                        <span title="{{ leave.reason }}">
+                                            {{ leave.reason|truncatechars:30 }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-{{ leave.status }}">
+                                            {{ leave.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ leave.created_at|date:"M d, Y h:i A" }}</td>
+                                    <td>
+                                        {% if leave.approved_by %}
+                                            {{ leave.approved_by.get_full_name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-3">No leave requests found.</p>
+                        <a href="{% url 'apply-leave' %}" class="btn btn-primary">Apply for your first leave</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

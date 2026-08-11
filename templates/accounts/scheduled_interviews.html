@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Upcoming Interviews{% endblock %}
+
+{% block content %}
+<style>
+    body { background-color: #f8f9fa; }
+    
+    .ats-table th {
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        font-weight: 600;
+        border-bottom: 2px solid #e9ecef;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+    .ats-table td {
+        vertical-align: middle;
+        padding: 1.25rem 0.75rem;
+        color: #343a40;
+        border-bottom: 1px solid #f1f3f5;
+    }
+    
+    .btn-ghost {
+        background-color: transparent;
+        color: #495057;
+        border: 1px solid #ced4da;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+    .btn-ghost:hover {
+        background-color: #f8f9fa;
+        color: #212529;
+        border-color: #adb5bd;
+    }
+</style>
+
+<div class="container-fluid mt-4 mb-5 px-lg-4">
+    
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h3 class="fw-bold text-dark mb-1">Upcoming Interviews</h3>
+            <p class="text-secondary small mb-0">Track and manage scheduled conversations with candidates.</p>
+        </div>
+        <div class="col-auto">
+            <div class="bg-white border rounded px-3 py-2 shadow-sm d-flex align-items-center">
+                <i class="bi bi-calendar-event text-primary me-2"></i>
+                <span class="fw-semibold text-dark fs-6">{{ interviews|length }}</span>
+                <span class="text-muted ms-1 small">Scheduled</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border border-light-subtle shadow-sm bg-white rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table ats-table mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Date & Time</th>
+                            <th>Candidate</th>
+                            <th>Role</th>
+                            <th>Interviewer</th>
+                            <th>Location / Link</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for interview in interviews %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-dark" style="font-size: 0.95rem;">
+                                    {{ interview.scheduled_at|date:"M d, Y" }}
+                                </div>
+                                <div class="text-primary fw-medium mt-1" style="font-size: 0.85rem;">
+                                    <i class="bi bi-clock me-1"></i>{{ interview.scheduled_at|time:"h:i A" }}
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <span class="fw-bold text-dark d-block" style="font-size: 0.95rem;">{{ interview.applicant.name }}</span>
+                                <div class="text-secondary mt-1" style="font-size: 0.85rem;">
+                                    <i class="bi bi-telephone text-muted me-1"></i> {{ interview.applicant.phone|default:"No phone" }}
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <span class="badge bg-light text-secondary border fw-normal py-2 px-3">
+                                    {{ interview.applicant.job_title.title }}
+                                </span>
+                            </td>
+                            
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light border rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px;">
+                                        <i class="bi bi-person-video2 text-secondary" style="font-size: 0.85rem;"></i>
+                                    </div>
+                                    <div class="fw-medium text-dark" style="font-size: 0.9rem;">
+                                        {{ interview.interviewer.get_full_name|default:"Unassigned" }}
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <td>
+                                {% if "http" in interview.location_or_link %}
+                                    <a href="{{ interview.location_or_link }}" target="_blank" class="text-decoration-none fw-medium" style="font-size: 0.85rem;">
+                                        <i class="bi bi-link-45deg fs-5 align-middle"></i> Join Meeting
+                                    </a>
+                                {% else %}
+                                    <span class="text-dark fw-medium" style="font-size: 0.85rem;">
+                                        <i class="bi bi-building me-1 text-muted"></i> {{ interview.location_or_link }}
+                                    </span>
+                                {% endif %}
+                                
+                                {% if interview.notes %}
+                                    <div class="text-muted mt-1 fst-italic" style="font-size: 0.75rem;" title="{{ interview.notes }}">
+                                        <i class="bi bi-info-circle me-1"></i>Has notes
+                                    </div>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-end pe-4">
+                                <div class="dropdown">
+                                    <button class="btn btn-ghost btn-sm rounded-2 px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Update <i class="bi bi-chevron-down ms-1" style="font-size: 0.7rem;"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-light-subtle">
+                                        <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.7rem;">Mark Status</h6></li>
+                                        <li>
+                                            <a class="dropdown-item fw-medium text-success" href="{% url 'update-interview-status' interview.id 'Completed' %}">
+                                                <i class="bi bi-check-circle me-2"></i>Completed
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item text-danger" href="{% url 'update-interview-status' interview.id 'Cancelled' %}">
+                                                <i class="bi bi-x-circle me-2"></i>Cancel Interview
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="py-5">
+                                    <i class="bi bi-calendar2-x display-6 text-muted mb-3 d-block"></i>
+                                    <h6 class="text-dark fw-bold mb-1">No Upcoming Interviews</h6>
+                                    <p class="text-muted small mb-0">When you schedule candidates from the Applicant board, they will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

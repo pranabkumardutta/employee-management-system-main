@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <!-- Warning Card -->
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Deactivate Document Type
+                </div>
+                <div class="card-body">
+                    <h5>Are you sure?</h5>
+                    <p class="text-muted">
+                        You are about to deactivate the following document type:
+                    </p>
+                    
+                    <!-- Document Details -->
+                    <div class="alert alert-info">
+                        <strong>Document Name:</strong> {{ document.name }}<br>
+                        <strong>Current Status:</strong> <span class="badge bg-success">Active</span><br>
+                        <strong>Created:</strong> {{ document.created_at|date:"M d, Y" }}
+                    </div>
+
+                    <!-- Impact Info -->
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle"></i> Impact of Deactivation
+                        </h6>
+                        <ul class="mb-0 ps-3">
+                            <li>This document type will <strong>no longer appear</strong> in the document request form</li>
+                            <li>Existing requests for this document will remain unchanged</li>
+                            <li>You can reactivate this document type anytime</li>
+                        </ul>
+                    </div>
+
+                    <!-- Confirmation Buttons -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <form method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="fas fa-ban"></i> Yes, Deactivate
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'manage-document-types' %}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back Link -->
+            <div class="text-center mt-3">
+                <a href="{% url 'manage-document-types' %}" class="text-decoration-none">
+                    <i class="fas fa-arrow-left"></i> Back to Document Lists
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

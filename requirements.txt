@@ -1,0 +1,8 @@
+APScheduler==3.11.2
+asgiref==3.11.1
+Django==6.0.3
+mysqlclient==2.2.8
+pillow==12.2.0
+sqlparse==0.5.5
+tzdata==2026.1
+tzlocal==5.3.1

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f8f9fa; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 8px; border: 1px solid #eaeaea;">
+        <h2 style="color: #212529; margin-top: 0;">Upcoming Interview Scheduled</h2>
+        <p>Hello <strong>{{ interviewer_name }}</strong>,</p>
+        <p>HR has scheduled an interview for you to speak with <strong>{{ candidate_name }}</strong> regarding the <strong>{{ job_title }}</strong> position.</p>
+        
+        <div style="background-color: #f8f9fa; border-left: 4px solid #198754; padding: 15px; margin: 20px 0;">
+            <p style="margin: 0 0 10px 0;"><strong>👤 Candidate:</strong> {{ candidate_name }}</p>
+            <p style="margin: 0 0 10px 0;"><strong>📅 Date & Time:</strong> {{ date_time|date:"l, F j, Y" }} at {{ date_time|time:"h:i A" }}</p>
+            <p style="margin: 0;"><strong>📍 Location / Link:</strong> <a href="{{ location }}" style="color: #0d6efd;">{{ location }}</a></p>
+        </div>
+
+        {% if notes %}
+        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px; margin-top: 20px;">
+            <strong>📝 HR Notes:</strong><br>{{ notes }}
+        </div>
+        {% endif %}
+
+        <p style="margin-top: 30px;">Please ensure you review their application and resume in the ATS prior to the meeting.</p>
+    </div>
+</body>
+</html>
