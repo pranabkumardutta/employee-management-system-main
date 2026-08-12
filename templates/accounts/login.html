@@ -5,7 +5,11 @@
 
 {% block content %}
 <div class="container-fluid">
+           <a href="{% url 'admin-login' %}" class="admin-user-btn">
+      Admin User
+</a>
     <div class="row vh-100">
+ 
         <!-- Welcome Section (60% width) -->
         <div class="col-lg-7 col-md-6 d-none d-md-flex align-items-center justify-content-center welcome-section">
             <div class="text-center">
@@ -206,6 +210,41 @@
     .vh-100 {
         min-height: 100vh;
     }
+}
+
+.admin-user-btn {
+    position: fixed;
+    top: 50px;
+    right: auto;
+    left: 20px;
+
+    
+
+    
+    display: inline-block;
+    padding: 10px 18px;
+    background: #343a40;
+    color: white;
+
+    text-decoration: none;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: all 0.3s ease;
+
+    z-index: 1000;
+}
+
+.admin-user-btn:hover {
+     
+    color: white;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
 }
 </style>
 {% endblock %}

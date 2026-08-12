@@ -2,6 +2,13 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # admin
+    path('admin-login/',views.admin_login,name='admin-login'),
+    path('admin-dashboard/',views.admin_dashboard,name='admin-dashboard'),
+    path('admin-approvals/', views.admin_approvals, name='admin-approvals'),
+   path('admin-approvals/<int:approval_id>/approve/',views.approve_employee_request,name='approve-employee-request'),
+    path('admin-approvals/<int:approval_id>/reject/',views.reject_employee_request,name='reject-employee-request'),
+
     # Authentication
     path('', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
@@ -65,4 +72,7 @@ path('hr/interviews/', views.scheduled_interviews, name='scheduled-interviews'),
 path('hr/interviews/<int:interview_id>/status/<str:new_status>/', views.update_interview_status, name='update-interview-status'),
 path('jobs/<int:job_id>/toggle/', views.toggle_job_status, name='toggle-job-status'),
 path('jobs/<int:job_id>/republish/', views.republish_job, name='republish-job'),
+
+
+
 ]

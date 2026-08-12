@@ -21,6 +21,127 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+ 
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.shortcuts import render, redirect
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
+# ============================================================
+# ADMIN LOGIN
+# ============================================================
+
+def admin_login(request):
+
+    if request.user.is_authenticated and request.user.is_superuser:
+        return redirect('admin-dashboard')
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+
+        if not username or not password:
+            messages.error(
+                request,
+                'Please enter username and password.'
+            )
+            return render(request, 'accounts/admin_login.html')
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+
+            if user.is_superuser:
+                login(request, user)
+                return redirect('admin-dashboard')
+
+            messages.error(
+                request,
+                'You do not have administrator access.'
+            )
+
+        else:
+            messages.error(
+                request,
+                'Invalid admin username or password.'
+            )
+
+    return render(request, 'accounts/admin_login.html')
+
+
+# ============================================================
+# ADMIN DASHBOARD
+# ============================================================
+
+ 
+
+
+@login_required
+def admin_dashboard(request):
+
+    if not request.user.is_superuser:
+        return redirect('login')
+
+    pending_requests = ApprovalRequest.objects.filter(
+        status='PENDING'
+    ).count()
+
+    total_users = User.objects.count()
+
+    total_hr = User.objects.filter(role='hr').count()
+
+    total_managers = User.objects.filter(role='manager').count()
+
+    total_employees = User.objects.filter(role='employee').count()
+
+    total_admins = User.objects.filter(is_superuser=True).count()
+
+    active_users = User.objects.filter(is_active=True).count()
+
+    inactive_users = User.objects.filter(is_active=False).count()
+
+    recent_users = User.objects.order_by('-date_joined')[:10]
+
+    context = {
+        'total_users': total_users,
+        'total_hr': total_hr,
+        'total_managers': total_managers,
+        'total_employees': total_employees,
+        'total_admins': total_admins,
+        'active_users': active_users,
+        'inactive_users': inactive_users,
+        'recent_users': recent_users,
+        'pending_requests': pending_requests,
+    }
+
+    return render(
+        request,
+         'accounts/admin_dashboard.html',
+        context
+    )
+
+
+# ============================================================
+# ADMIN LOGOUT
+# ============================================================
+
+@login_required(login_url='admin-login')
+def admin_logout(request):
+
+    logout(request)
+
+    return redirect('admin-login')
+ 
+         
 
 def login_view(request):
     # If user is already authenticated, redirect to appropriate dashboard
@@ -353,7 +474,7 @@ def hr_dashboard(request):
 @login_required(login_url='login')
 def manage_employees(request):
     """HR/Admin: View all employees"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can view this page.')
         return redirect('employee-dashboard')
     
@@ -385,33 +506,62 @@ def manage_employees(request):
 
 
 
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from .models import User, Employee
+
+
 @receiver(post_save, sender=User)
 def create_employee_profile(sender, instance, created, **kwargs):
+
     if created and instance.role in ['employee', 'manager', 'hr']:
-        # Generate unique employee_id
-        prefix = 'EMP' if instance.role == 'employee' else 'MGR' if instance.role == 'manager' else 'HR'
+
+        # Generate unique employee ID
+        if instance.role == 'employee':
+            prefix = 'EMP'
+        elif instance.role == 'manager':
+            prefix = 'MGR'
+        else:
+            prefix = 'HR'
+
         employee_id = f"{prefix}{instance.id:04d}"
-        
+
         Employee.objects.create(
             user=instance,
             employee_id=employee_id,
-            department=getattr(instance, 'department', 'Not Assigned'),
-            designation=getattr(instance, 'designation', instance.get_role_display()),
-            date_of_joining=getattr(instance, 'date_of_joining', instance.date_joined.date()),
+            department='Not Assigned',
+            designation=instance.get_role_display(),
+            date_of_joining=instance.date_joined.date(),
             status='active',
-            date_of_birth = getattr(instance, 'date_of_birth', instance.date_of_birth()),
-        ) 
+        )
+
+
+ 
 
 
 @login_required(login_url='login')
 def add_employee(request):
     """HR/Admin: Add new employee"""
-    if request.user.role != 'hr':
-        messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
+
+    # Only HR and Admin can access
+    if request.user.role not in ['hr', 'admin']:
+        messages.error(
+            request,
+            'Access denied. Only HR/Admin can perform this action.'
+        )
         return redirect('employee-dashboard')
-    
+
+    # Get managers for dropdown
+    managers = Employee.objects.filter(
+        user__role='manager'
+    )
+
     if request.method == 'POST':
+
+        # -----------------------------
         # Get form data
+        # -----------------------------
+
         email = request.POST.get('email')
         first_name = request.POST.get('first_name')
         last_name = request.POST.get('last_name')
@@ -426,71 +576,187 @@ def add_employee(request):
         confirm_password = request.POST.get('confirm_password')
         reporting_manager_id = request.POST.get('reporting_manager')
         date_of_birth = request.POST.get('date_of_birth')
-        
-        # Validation
-        if not all([email, first_name, last_name, role, department, designation, phone , join_date, password, date_of_birth]):
-            messages.error(request, 'Required fields are missing.')
-            return redirect('add-employee')
-        
-        # Check password match
-        if password != confirm_password:
-            messages.error(request, 'Passwords do not match.')
-            return redirect('add-employee')
-        
-        # Check if email already exists
-        if User.objects.filter(email=email).exists():
-            messages.error(request, 'Email already exists.')
-            return redirect('add-employee')
-        
-        if Employee.objects.filter(employee_id=employee_id).exists():
-            messages.error(request, 'Employee ID already exists.')
-            return redirect('add-employee')
-        
-        try:
-            # 1. Create the user (This instantly triggers your signal!)
-            user = User.objects.create_user(
-                username=email,
-                email=email,
-                password=password,
-                first_name=first_name,
-                last_name=last_name,
-                role=role,
-                date_of_birth = date_of_birth
-            )
-            
-            # 2. Fetch the profile the signal just created automatically
-            employee = Employee.objects.get(user=user)
-            
-            # 3. Update it with the specific form data
-            # employee.employee_id = employee_id  # Overrides the signal's auto-ID with the form's ID
-            employee.phone_number = phone
-            employee.department = department
-            employee.designation = designation
-            employee.date_of_joining = join_date
-            employee.date_of_birth = date_of_birth
-            
-            if reporting_manager_id:
-                try:
-                    reporting_manager = Employee.objects.get(id=reporting_manager_id)
-                    employee.reporting_manager = reporting_manager
-                except Employee.DoesNotExist:
-                    pass
-            
-            # 4. Save the updated profile
-            employee.save()
-            
-            messages.success(request, f'Employee {first_name} {last_name} added successfully.')
-            return redirect('manage-employees')
-            
-        except Exception as e:
-            messages.error(request, f'Error creating employee: {str(e)}')
-            return redirect('add-employee')
-        
-    managers = Employee.objects.filter(user__role='manager')
-    context = {
-        'managers': managers,}
-    return render(request, 'accounts/add_employee.html', context)
 
+        # -----------------------------
+        # Validation
+        # -----------------------------
+
+        if not all([
+            email,
+            first_name,
+            last_name,
+            role,
+            department,
+            designation,
+            phone,
+            join_date,
+            password,
+            date_of_birth
+        ]):
+            messages.error(
+                request,
+                'Required fields are missing.'
+            )
+            return redirect('add-employee')
+
+        # Password confirmation
+        if password != confirm_password:
+            messages.error(
+                request,
+                'Passwords do not match.'
+            )
+            return redirect('add-employee')
+
+        # Email check
+        if User.objects.filter(email=email).exists():
+            messages.error(
+                request,
+                'Email already exists.'
+            )
+            return redirect('add-employee')
+
+        # Employee ID check
+        if employee_id and Employee.objects.filter(
+            employee_id=employee_id
+        ).exists():
+
+            messages.error(
+                request,
+                'Employee ID already exists.'
+            )
+            return redirect('add-employee')
+
+        # -----------------------------
+        # Reporting manager
+        # -----------------------------
+
+        reporting_manager_id = (
+            int(reporting_manager_id)
+            if reporting_manager_id
+            else None
+        )
+
+        # -----------------------------
+        # ADMIN
+        # -----------------------------
+
+        if request.user.role == 'admin':
+
+            try:
+
+                # Create User
+                user = User.objects.create_user(
+                    username=email,
+                    email=email,
+                    password=password,
+                    first_name=first_name,
+                    last_name=last_name,
+                    role=role,
+                     
+                )
+
+                # Signal creates Employee profile
+                employee = Employee.objects.get(
+                    user=user
+                )
+
+                # Update Employee profile
+                employee.employee_id = employee_id
+                employee.phone_number = phone
+                employee.department = department
+                employee.designation = designation
+                employee.date_of_joining = join_date
+                employee.date_of_birth = date_of_birth
+                employee.address = address
+
+                # Reporting manager
+                if reporting_manager_id:
+
+                    try:
+
+                        reporting_manager = Employee.objects.get(
+                            id=reporting_manager_id
+                        )
+
+                        employee.reporting_manager = (
+                            reporting_manager
+                        )
+
+                    except Employee.DoesNotExist:
+                        pass
+
+                employee.save()
+
+                messages.success(
+                    request,
+                    f'Employee {first_name} {last_name} '
+                    f'added successfully.'
+                )
+
+                return redirect('manage-employees')
+
+            except Exception as e:
+
+                messages.error(
+                    request,
+                    f'Error creating employee: {str(e)}'
+                )
+
+                return redirect('add-employee')
+
+        # -----------------------------
+        # HR
+        # -----------------------------
+
+        if request.user.role == 'hr':
+
+            # Store form data for Admin approval
+            employee_data = {
+                'email': email,
+                'first_name': first_name,
+                'last_name': last_name,
+                'role': role,
+                'employee_id': employee_id,
+                'phone': phone,
+                'department': department,
+                'designation': designation,
+                'join_date': join_date,
+                'address': address,
+                'password': password,
+                'date_of_birth': date_of_birth,
+                'reporting_manager_id': reporting_manager_id,
+            }
+
+            # Create approval request
+            ApprovalRequest.objects.create(
+                requested_by=request.user,
+                action='CREATE',
+                model_name='Employee',
+                data=employee_data,
+                reason='HR requested to create a new employee.'
+            )
+
+            messages.success(
+                request,
+                'Employee creation request sent to Admin '
+                'for approval.'
+            )
+
+            return redirect('manage-employees')
+
+    # -----------------------------
+    # GET request
+    # -----------------------------
+
+    context = {
+        'managers': managers,
+    }
+
+    return render(
+        request,
+        'accounts/add_employee.html',
+        context
+    )
 
 @login_required(login_url='login')
 def view_employee(request, employee_id):
@@ -498,8 +764,8 @@ def view_employee(request, employee_id):
     try:
         employee = Employee.objects.select_related('user', 'reporting_manager').get(id=employee_id)
         
-        # Allow HR to view any employee, Managers to view their team members
-        if request.user.role == 'hr':
+        # Allow HR and Admin to view any employee, Managers to view their team members
+        if request.user.role not in ['hr', 'admin']:
             pass  # HR can view all employees
         elif request.user.role == 'manager':
             # Check if employee is in the manager's team
@@ -593,7 +859,7 @@ def view_employee_attendance(request, employee_id):
         employee = Employee.objects.select_related('user', 'reporting_manager').get(id=employee_id)
         
         # 1. Role Authorization
-        if request.user.role == 'hr':
+        if request.user.role not in ['hr', 'admin']:
             pass
         elif request.user.role == 'manager':
             # Safely get manager profile 
@@ -651,7 +917,7 @@ def view_employee_leave_history(request, employee_id):
     try:
         employee = Employee.objects.select_related('user', 'reporting_manager').get(id=employee_id)
         
-        if request.user.role == 'hr':
+        if request.user.role in ['hr', 'admin']:
             pass
         elif request.user.role == 'manager':
             manager_employee = request.user.employee_profile
@@ -722,7 +988,7 @@ def view_employee_queries(request, employee_id):
 @login_required(login_url='login')
 def edit_employee(request, employee_id):
     """HR/Admin: Edit employee details"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -778,7 +1044,7 @@ def edit_employee(request, employee_id):
 @login_required(login_url='login')
 def delete_employee(request, employee_id):
     """HR/Admin: Delete employee (soft delete by setting status to inactive)"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -806,7 +1072,7 @@ def delete_employee(request, employee_id):
 @login_required(login_url='login')
 def activate_employee(request, employee_id):
     """HR/Admin: Activate employee (set status to active)"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -828,7 +1094,7 @@ def activate_employee(request, employee_id):
 @login_required(login_url='login')
 def assign_reporting_manager(request, employee_id):
     """HR/Admin: Assign reporting manager to employee"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -884,8 +1150,8 @@ import datetime
 @login_required(login_url='login')
 def hr_reports(request):
     """HR/Admin: Access comprehensive reports and analytics"""
-    if request.user.role != 'hr':
-        messages.error(request, 'Access denied. Only HR can view analytics.')
+    if request.user.role not in ['hr', 'admin']:
+        messages.error(request, 'Access denied. Only HR and Admin can view analytics.')
         return redirect('employee-dashboard')
     
     today = timezone.localdate()
@@ -1076,7 +1342,7 @@ def password_reset_requests_list(request):
     HR/Admin view: Dashboard showing all password reset requests
     Displays pending, sent, completed, and expired requests
     """
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can view this page.')
         return redirect('employee-dashboard')
     
@@ -1126,7 +1392,7 @@ def hr_send_reset_link(request, request_id):
     HR/Admin view: Send password reset link to employee/manager
     Generates token, sends email, updates request status to 'sent'
     """
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -1267,7 +1533,7 @@ from .forms import DocumentRequest
 @login_required
 def hr_document_request(request):
     """HR requests multiple documents from a user"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'You are not authorised to perform this action.')
         return redirect('manage-document')
 
@@ -1316,7 +1582,7 @@ def hr_document_request(request):
 @login_required
 def manage_document(request):
     """HR/Admin: manage_documents"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can view this page.')
         return redirect('employee-dashboard')
     
@@ -1352,7 +1618,7 @@ def manage_document(request):
 @login_required
 def manage_document_types(request):
     """HR/Admin: View all document types with pagination"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can view this page.')
         return redirect('employee-dashboard')
     
@@ -1384,7 +1650,7 @@ def manage_document_types(request):
 @login_required
 def add_document_type(request):
     """HR/Admin: Add new document type"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -1411,7 +1677,7 @@ def add_document_type(request):
 @login_required
 def edit_document_type(request, doc_id):
     """HR/Admin: Edit existing document type"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -1446,7 +1712,7 @@ def edit_document_type(request, doc_id):
 @login_required
 def deactivate_document_type(request, doc_id):
     """HR/Admin: Deactivate document type (soft delete)"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -1474,7 +1740,7 @@ def deactivate_document_type(request, doc_id):
 @login_required
 def activate_document_type(request, doc_id):
     """HR/Admin: Activate document type"""
-    if request.user.role != 'hr':
+    if request.user.role not in ['hr', 'admin']:
         messages.error(request, 'Access denied. Only HR/Admin can perform this action.')
         return redirect('employee-dashboard')
     
@@ -1899,5 +2165,166 @@ def update_interview_status(request, interview_id, new_status):
         messages.success(request, f"Interview marked as {new_status}.")
     
     return redirect('scheduled_interviews')
-    
-    
+
+
+@login_required(login_url='login')
+def admin_approvals(request):
+
+    if request.user.role != 'admin':
+        messages.error(
+            request,
+            'Access denied.'
+        )
+        return redirect('employee-dashboard')
+
+    approvals = ApprovalRequest.objects.filter(
+        status='PENDING'
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'accounts/admin_approvals.html',
+        {
+            'approvals': approvals
+        }
+    )
+
+
+@login_required(login_url='login')
+def approve_employee_request(request, approval_id):
+
+    if request.user.role != 'admin':
+        messages.error(request, 'Access denied.')
+        return redirect('employee-dashboard')
+
+    approval = ApprovalRequest.objects.filter(
+        id=approval_id,
+        status='PENDING',
+        action='CREATE',
+        model_name='Employee'
+    ).first()
+
+    if not approval:
+        messages.error(
+            request,
+            'Approval request not found.'
+        )
+        return redirect('admin-approvals')
+
+    if request.method == 'POST':
+
+        data = approval.data
+
+        try:
+
+            # --------------------------------
+            # 1. CREATE USER
+            # --------------------------------
+            user = User.objects.create_user(
+                username=data['email'],
+                email=data['email'],
+                password=data['password'],
+                first_name=data['first_name'],
+                last_name=data['last_name'],
+                role=data['role'],
+            )
+
+            # --------------------------------
+            # 2. SIGNAL CREATES EMPLOYEE
+            # --------------------------------
+            employee = Employee.objects.get(
+                user=user
+            )
+
+            # --------------------------------
+            # 3. UPDATE EMPLOYEE
+            # --------------------------------
+            employee.phone_number = data.get('phone')
+            employee.department = data.get('department')
+            employee.designation = data.get('designation')
+            employee.date_of_joining = data.get('join_date')
+            employee.date_of_birth = data.get('date_of_birth')
+            employee.address = data.get('address')
+
+            # --------------------------------
+            # 4. REPORTING MANAGER
+            # --------------------------------
+            reporting_manager_id = data.get(
+                'reporting_manager_id'
+            )
+
+            if reporting_manager_id:
+
+                try:
+                    reporting_manager = Employee.objects.get(
+                        id=reporting_manager_id
+                    )
+
+                    employee.reporting_manager = (
+                        reporting_manager
+                    )
+
+                except Employee.DoesNotExist:
+                    pass
+
+            # --------------------------------
+            # 5. SAVE EMPLOYEE
+            # --------------------------------
+            employee.save()
+
+            # --------------------------------
+            # 6. UPDATE APPROVAL
+            # --------------------------------
+            approval.status = 'APPROVED'
+            approval.reviewed_by = request.user
+            approval.reviewed_at = timezone.now()
+            approval.save()
+
+            messages.success(
+                request,
+                'Employee request approved successfully.'
+            )
+
+        except Exception as e:
+
+            messages.error(
+                request,
+                f'Error approving request: {str(e)}'
+            )
+
+    return redirect('admin-approvals')
+@login_required(login_url='login')
+def reject_employee_request(request, approval_id):
+
+    if request.user.role != 'admin':
+        messages.error(
+            request,
+            'Access denied.'
+        )
+        return redirect('employee-dashboard')
+
+    approval = ApprovalRequest.objects.filter(
+        id=approval_id,
+        status='PENDING'
+    ).first()
+
+    if not approval:
+        messages.error(
+            request,
+            'Approval request not found.'
+        )
+        return redirect('admin-approvals')
+
+    if request.method == 'POST':
+
+        approval.status = 'REJECTED'
+        approval.reviewed_by = request.user
+        approval.reviewed_at = timezone.now()
+        approval.save()
+
+        messages.warning(
+            request,
+            'Employee request rejected.'
+        )
+
+    return redirect('admin-approvals')

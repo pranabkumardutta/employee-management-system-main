@@ -1,18 +1,20 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
+from django.contrib.auth.base_user import BaseUserManager
 
 class User(AbstractUser):
     ROLE_CHOICES = (
-        ('employee', 'Employee'),
-        ('manager', 'Reporting Manager'),
-        ('hr', 'HR/Admin'),
-    )
+    ('employee', 'Employee'),
+    ('manager', 'Manager'),
+    ('hr', 'HR'),
+    ('admin', 'Admin'),
+        )
 
     role = models.CharField(
-        max_length=20,
-        choices=ROLE_CHOICES,
-        default='employee'
+    max_length=20,
+    choices=ROLE_CHOICES,
+    default='employee'
     )
 
     email = models.EmailField(unique=True)
@@ -280,3 +282,122 @@ class Interview(models.Model):
 
     def __str__(self):
         return f"Interview: {self.applicant.name} with {self.interviewer.get_full_name()}"
+
+class UserManager(BaseUserManager):
+
+    def create_user(
+        self,
+        username,
+        email,
+        password=None,
+        **extra_fields
+    ):
+        if not email:
+            raise ValueError("Email is required")
+
+        email = self.normalize_email(email)
+
+        user = self.model(
+            username=username,
+            email=email,
+            **extra_fields
+        )
+
+        user.set_password(password)
+        user.save(using=self._db)
+
+        return user
+
+    def create_superuser(
+        self,
+        username,
+        email,
+        password=None,
+        **extra_fields
+    ):
+
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        extra_fields.setdefault('is_active', True)
+
+        # Superuser doesn't need HR/employee/manager role
+        extra_fields['role'] = 'admin'
+
+        return self.create_user(
+            username=username,
+            email=email,
+            password=password,
+            **extra_fields
+        )
+
+
+ 
+from django.conf import settings
+
+
+class ApprovalRequest(models.Model):
+
+    ACTION_CHOICES = [
+        ("CREATE", "Create"),
+        ("UPDATE", "Update"),
+        ("DELETE", "Delete"),
+    ]
+
+    STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("APPROVED", "Approved"),
+        ("REJECTED", "Rejected"),
+    ]
+
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="approval_requests"
+    )
+
+    action = models.CharField(
+        max_length=20,
+        choices=ACTION_CHOICES
+    )
+
+    model_name = models.CharField(max_length=100)
+
+    object_id = models.IntegerField(
+        null=True,
+        blank=True
+    )
+
+    data = models.JSONField(
+        default=dict
+    )
+
+    reason = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="PENDING"
+    )
+
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_approvals"
+    )
+
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.action} - {self.model_name} - {self.status}"

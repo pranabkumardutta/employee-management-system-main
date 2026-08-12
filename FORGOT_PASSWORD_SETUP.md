@@ -237,6 +237,26 @@ All dependencies are already included in Django:
 
 ---
 
+## 🧾 Git Ignore File
+
+A `.gitignore` file tells Git which files or folders should not be tracked in the repository. It is useful for keeping your project clean and avoiding unnecessary files such as cache folders, virtual environments, local settings, and uploaded media.
+
+Example `.gitignore` content for this Django project:
+
+```gitignore
+__pycache__/
+*.py[cod]
+*.log
+venv/
+.env
+.db.sqlite3
+media/
+```
+
+This helps prevent temporary files and local environment data from being pushed to GitHub.
+
+---
+
 ## 🚀 Debug Mode Email
 
 For development without Gmail:
