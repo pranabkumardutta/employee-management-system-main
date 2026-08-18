@@ -1,0 +1,551 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* ================================
+       ADMIN APPROVALS PAGE
+       CSS scoped only to this page
+    ================================= */
+
+    .admin-approvals-page {
+        padding: 25px;
+        width: 100%;
+    }
+
+    /* Header */
+    .approval-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+    }
+
+    .approval-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .approval-header p {
+        margin: 6px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    /* Pending Counter */
+    .pending-summary {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px 25px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 25px;
+    }
+
+    .pending-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        background: #fff7ed;
+        color: #f97316;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .pending-info h3 {
+        margin: 0;
+        font-size: 14px;
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .pending-info .pending-number {
+        margin-top: 3px;
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    /* Table Card */
+    .approval-table-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .table-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .table-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    /* Table */
+    .approval-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .approval-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .approval-table th {
+        background: #f9fafb;
+        padding: 14px 18px;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7280;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
+
+    .approval-table td {
+        padding: 16px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #374151;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .approval-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .approval-table tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .approval-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Request ID */
+    .request-id {
+        font-weight: 600;
+        color: #4f46e5;
+    }
+
+    /* Action Badge */
+    .action-badge {
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Model Name */
+    .model-name {
+        font-weight: 600;
+        color: #111827;
+    }
+
+    /* Requested By */
+    .requested-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .user-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #4f46e5;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .username {
+        font-weight: 500;
+        color: #374151;
+    }
+
+    /* Status */
+    .pending-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #fff7ed;
+        color: #ea580c;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .pending-dot {
+        width: 7px;
+        height: 7px;
+        background: #f97316;
+        border-radius: 50%;
+    }
+
+    /* Reason */
+    .reason-text {
+        max-width: 220px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #6b7280;
+    }
+
+    /* Action Buttons */
+    .approval-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .approve-btn,
+    .reject-btn {
+        border: none;
+        padding: 8px 13px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .approve-btn {
+        background: #16a34a;
+        color: white;
+    }
+
+    .approve-btn:hover {
+        background: #15803d;
+        transform: translateY(-1px);
+    }
+
+    .reject-btn {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .reject-btn:hover {
+        background: #fecaca;
+        transform: translateY(-1px);
+    }
+
+    /* Empty State */
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        background: #ecfdf5;
+        color: #16a34a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 7px;
+        color: #1f2937;
+        font-size: 18px;
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+
+        .admin-approvals-page {
+            padding: 15px;
+        }
+
+        .approval-header {
+            align-items: flex-start;
+        }
+
+        .approval-header h2 {
+            font-size: 22px;
+        }
+
+        .pending-summary {
+            padding: 16px;
+        }
+    }
+</style>
+
+
+<div class="admin-approvals-page">
+
+    <!-- Page Header -->
+    <div class="approval-header">
+
+        <div>
+            <h2>Approval Requests</h2>
+
+            <p>
+                Review and manage requests submitted by HR and other authorized users.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Pending Summary -->
+    <div class="pending-summary">
+
+        <div class="pending-icon">
+            !
+        </div>
+
+        <div class="pending-info">
+
+            <h3>Pending Approval Requests</h3>
+
+            <div class="pending-number">
+                {{ approvals|length }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Approval Table -->
+    <div class="approval-table-card">
+
+        <div class="table-header">
+
+            <h3>
+                Pending Requests
+            </h3>
+
+        </div>
+
+
+        {% if approvals %}
+
+        <div class="approval-table-wrapper">
+
+            <table class="approval-table">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Action</th>
+                        <th>Module</th>
+                        <th>Requested By</th>
+                        <th>Date</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for approval in approvals %}
+
+                    <tr>
+
+                        <!-- ID -->
+                        <td>
+                            <span class="request-id">
+                                #{{ approval.id }}
+                            </span>
+                        </td>
+
+
+                        <!-- Action -->
+                        <td>
+
+                            <span class="action-badge">
+                                {{ approval.action }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- Model -->
+                        <td>
+
+                            <span class="model-name">
+                                {{ approval.model_name }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- Requested By -->
+                        <td>
+
+                            <div class="requested-user">
+
+                                <div class="user-avatar">
+
+                                    {{ approval.requested_by.username|first|upper }}
+
+                                </div>
+
+                                <span class="username">
+                                    {{ approval.requested_by.username }}
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Date -->
+                        <td>
+
+                            {{ approval.created_at|date:"d M Y" }}
+
+                            <br>
+
+                            <small>
+                                {{ approval.created_at|date:"H:i" }}
+                            </small>
+
+                        </td>
+
+
+                        <!-- Reason -->
+                        <td>
+
+                            <div class="reason-text"
+                                 title="{{ approval.reason }}">
+
+                                {{ approval.reason|default:"No reason provided" }}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Status -->
+                        <td>
+
+                            <span class="pending-badge">
+
+                                <span class="pending-dot"></span>
+
+                                Pending
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Actions -->
+                        <td>
+
+                            <div class="approval-actions">
+
+                                <!-- Approve -->
+                                <form method="POST"
+                                      action="{% url 'approve-employee-request' approval.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="approve-btn">
+
+                                        ✓ Approve
+
+                                    </button>
+
+                                </form>
+
+
+                                <!-- Reject -->
+                                <form method="POST"
+                                      action="{% url 'reject-employee-request' approval.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="reject-btn">
+
+                                        ✕ Reject
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                ✓
+            </div>
+
+            <h3>
+                All Caught Up!
+            </h3>
+
+            <p>
+                There are no pending approval requests.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

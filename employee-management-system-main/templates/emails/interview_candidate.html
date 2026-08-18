@@ -1,0 +1,18 @@
+Hello {{ candidate_name }},
+
+We are excited to invite you to an interview for the {{ job_title }} position!
+
+Details:
+- Interviewer: {{ interviewer_name }}
+- Date & Time: {{ date_time|date:"l, F j, Y" }} at {{ date_time|time:"h:i A" }}
+- Location / Link: {{ location }}
+
+{% if notes %}
+Additional Information:
+{{ notes }}
+{% endif %}
+
+Please ensure you are prepared and arrive/join a few minutes early. Reply to this email if you need to reschedule.
+
+Best regards,
+The HR Team

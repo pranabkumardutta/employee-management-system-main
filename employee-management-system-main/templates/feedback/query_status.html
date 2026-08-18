@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}My Queries{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            {% if viewing_employee %}
+                <h2>{{ employee.user.get_full_name }}'s Queries & Feedback</h2>
+            {% else %}
+                <h2>My Queries & Feedback</h2>
+            {% endif %}
+            {% if not viewing_employee %}
+                <a href="{% url 'submit-query' %}" class="btn btn-primary">Submit New Query</a>
+            {% endif %}
+        </div>
+
+        <!-- Status Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-info">{{ open_count }}</h3>
+                        <p class="mb-0">Open</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-warning">{{ in_progress_count }}</h3>
+                        <p class="mb-0">In Progress</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ resolved_count }}</h3>
+                        <p class="mb-0">Resolved</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-secondary">{{ queries|length }}</h3>
+                        <p class="mb-0">Total</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Queries List -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Query History</h5>
+            </div>
+            <div class="card-body">
+                {% if queries %}
+                    <div class="accordion" id="queriesAccordion">
+                        {% for query in queries %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ query.id }}">
+                                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ query.id }}"
+                                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                                        aria-controls="collapse{{ query.id }}">
+                                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                        <span>{{ query.message|truncatechars:60 }}</span>
+                                        <span class="status-badge status-{{ query.status }} ms-2">
+                                            {{ query.get_status_display }}
+                                        </span>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="collapse{{ query.id }}"
+                                 class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                                 aria-labelledby="heading{{ query.id }}">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6>Your Query:</h6>
+                                            <p>{{ query.message }}</p>
+
+                                            {% if query.response %}
+                                            <h6>Response:</h6>
+                                            <div class="alert alert-light border">
+                                                {{ query.response }}
+                                            </div>
+                                            {% else %}
+                                            <div class="alert alert-warning">
+                                                <strong>Waiting for response...</strong>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card bg-light">
+                                                <div class="card-body">
+                                                    <small>
+                                                        <strong>Submitted:</strong> {{ query.created_at|date:"M d, Y H:i" }}<br>
+                                                        <strong>Status:</strong> {{ query.get_status_display }}<br>
+                                                        {% if query.updated_at %}
+                                                        <strong>Last Updated:</strong> {{ query.updated_at|date:"M d, Y H:i" }}
+                                                        {% endif %}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-3">No queries submitted yet.</p>
+                        <a href="{% url 'submit-query' %}" class="btn btn-primary">Submit your first query</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

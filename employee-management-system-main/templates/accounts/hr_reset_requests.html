@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}Password Reset Requests - Employee Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>Password Reset Requests</h2>
+        <p class="text-muted">Manage employee and manager password reset requests</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-warning">{{ pending_count }}</h3>
+                <p class="mb-0">Pending Requests</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-info">{{ sent_count }}</h3>
+                <p class="mb-0">Links Sent</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-success">{{ completed_count }}</h3>
+                <p class="mb-0">Completed</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-secondary">{{ expired_count }}</h3>
+                <p class="mb-0">Expired</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters & Search -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <!-- Search -->
+                    <div class="col-md-6">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            class="form-control" 
+                            placeholder="Search by email or name..."
+                            value="{{ search }}"
+                        >
+                    </div>
+                    
+                    <!-- Status Filter -->
+                    <div class="col-md-4">
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="sent" {% if status_filter == 'sent' %}selected{% endif %}>Link Sent</option>
+                            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Filter Button -->
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter me-2"></i>Filter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Requests Table -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background-color: #f8fafc; border-bottom: 2px solid #e5e7eb;">
+                        <tr>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Email</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Name</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Role</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Status</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Requested</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Sent At</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Expires</th>
+                            <th style="padding: 16px; color: #374151; font-weight: 600;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if reset_requests %}
+                            {% for req in reset_requests %}
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 16px;">
+                                        <strong>{{ req.user.email }}</strong>
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        {{ req.user.get_full_name|default:"N/A" }}
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        <span class="badge bg-light" style="color: #374151;">
+                                            {{ req.user.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        {% if req.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% elif req.status == 'sent' %}
+                                            <span class="badge bg-info">Link Sent</span>
+                                        {% elif req.status == 'completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif req.status == 'expired' %}
+                                            <span class="badge bg-secondary">Expired</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        <small class="text-muted">{{ req.created_at|date:"M d, H:i" }}</small>
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        {% if req.sent_at %}
+                                            <small class="text-muted">{{ req.sent_at|date:"M d, H:i" }}</small>
+                                        {% else %}
+                                            <small class="text-muted">—</small>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        {% if req.expires_at %}
+                                            <small class="text-muted">{{ req.expires_at|date:"M d, H:i" }}</small>
+                                        {% else %}
+                                            <small class="text-muted">—</small>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 16px;">
+                                        {% if req.status == 'pending' %}
+                                            <a href="{% url 'send-reset-link' req.id %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-envelope me-1"></i>Send Link
+                                            </a>
+                                        {% elif req.status == 'sent' %}
+                                            <span class="text-muted small">Waiting...</span>
+                                        {% elif req.status == 'completed' %}
+                                            <span class="badge bg-success">Done</span>
+                                        {% elif req.status == 'expired' %}
+                                            <a href="{% url 'send-reset-link' req.id %}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-redo me-1"></i>Resend
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    No password reset requests found.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if reset_requests.has_other_pages %}
+    <div class="row">
+        <div class="col-md-12">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <!-- Previous Page -->
+                    {% if reset_requests.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                First
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ reset_requests.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                Previous
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <!-- Page Numbers -->
+                    {% for num in reset_requests.paginator.page_range %}
+                        {% if reset_requests.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > reset_requests.number|add:'-3' and num < reset_requests.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Next Page -->
+                    {% if reset_requests.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ reset_requests.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                Next
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ reset_requests.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                                Last
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Alert Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

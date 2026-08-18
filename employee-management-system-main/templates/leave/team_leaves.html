@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% block title %}Team Leave Requests{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Team Leave Requests</h2>
+            <a href="{% url 'view-team-members' %}" class="btn btn-outline-secondary">Back to Team</a>
+        </div>
+
+        <!-- Leave Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-warning">{{ pending_leaves|length }}</h4>
+                        <p class="mb-0">Pending</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-success">{{ approved_leaves|length }}</h4>
+                        <p class="mb-0">Approved</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-danger">{{ rejected_leaves|length }}</h4>
+                        <p class="mb-0">Rejected</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-info">{{ total_leaves|length }}</h4>
+                        <p class="mb-0">Total This Month</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <ul class="nav nav-tabs mb-4" id="leaveTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">Pending ({{ pending_leaves|length }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved" type="button" role="tab">Approved ({{ approved_leaves|length }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected" type="button" role="tab">Rejected ({{ rejected_leaves|length }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">All ({{ total_leaves|length }})</button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="leaveTabsContent">
+            <!-- Pending Leaves -->
+            <div class="tab-pane fade show active" id="pending" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if pending_leaves %}
+                        <div class="row">
+                            {% for leave in pending_leaves %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-warning text-white">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">{{ leave.user.get_full_name }}</h6>
+                                            <span class="badge bg-light text-dark">{{ leave.get_leave_type_display }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row mb-2">
+                                            <div class="col-6">
+                                                <strong>From:</strong><br>
+                                                {{ leave.start_date|date:"M d, Y" }}
+                                            </div>
+                                            <div class="col-6">
+                                                <strong>To:</strong><br>
+                                                {{ leave.end_date|date:"M d, Y" }}
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>Days:</strong> {{ leave.total_days }}
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Reason:</strong><br>
+                                            <small>{{ leave.reason|truncatechars:100 }}</small>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <form method="post" action="{% url 'approve-leave' leave.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                            </form>
+                                            <a href="{% url 'reject-leave' leave.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to reject this leave request?')">Reject</a>
+                                            <a href="{% url 'leave-detail' leave.id %}" class="btn btn-outline-info btn-sm">View Details</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No pending leave requests.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approved Leaves -->
+            <div class="tab-pane fade" id="approved" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if approved_leaves %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Days</th>
+                                        <th>Approved On</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for leave in approved_leaves %}
+                                    <tr>
+                                        <td>{{ leave.user.get_full_name }}</td>
+                                        <td>{{ leave.get_leave_type_display }}</td>
+                                        <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                                        <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                                        <td>{{ leave.total_days }}</td>
+                                        <td>{{ leave.updated_at|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'leave-detail' leave.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No approved leave requests.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rejected Leaves -->
+            <div class="tab-pane fade" id="rejected" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if rejected_leaves %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Days</th>
+                                        <th>Rejected On</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for leave in rejected_leaves %}
+                                    <tr>
+                                        <td>{{ leave.user.get_full_name }}</td>
+                                        <td>{{ leave.get_leave_type_display }}</td>
+                                        <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                                        <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                                        <td>{{ leave.total_days }}</td>
+                                        <td>{{ leave.updated_at|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'leave-detail' leave.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No rejected leave requests.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Leaves -->
+            <div class="tab-pane fade" id="all" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if total_leaves %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Days</th>
+                                        <th>Status</th>
+                                        <th>Last Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for leave in total_leaves %}
+                                    <tr>
+                                        <td>{{ leave.user.get_full_name }}</td>
+                                        <td>{{ leave.get_leave_type_display }}</td>
+                                        <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                                        <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                                        <td>{{ leave.total_days }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ leave.status }}">
+                                                {{ leave.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ leave.updated_at|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'leave-detail' leave.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No leave requests found.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

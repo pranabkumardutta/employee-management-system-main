@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}HR Respond to Query{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">HR Response to Query</h3>
+            </div>
+            <div class="card-body">
+                <!-- Query Details -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Employee Information</h5>
+                        <div class="mb-2">
+                            <strong>Name:</strong> {{ query.user.get_full_name }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Employee ID:</strong> {{ query.user.employee.employee_id }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Department:</strong> {{ query.user.employee.department|default:"N/A" }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Reporting Manager:</strong>
+                            {% if query.user.employee.reporting_manager %}
+                                {{ query.user.employee.reporting_manager.user.get_full_name }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Query Information</h5>
+                        <div class="mb-2">
+                            <strong>Category:</strong> {{ query.get_category_display }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Status:</strong>
+                            <span class="status-badge status-{{ query.status }}">
+                                {{ query.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Submitted:</strong> {{ query.created_at|date:"l, M d, Y H:i" }}
+                        </div>
+                        {% if query.status != 'open' %}
+                        <div class="mb-2">
+                            <strong>Last Updated:</strong> {{ query.updated_at|date:"l, M d, Y H:i" }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Query Content -->
+                <div class="mb-4">
+                    <h5>Subject: {{ query.subject }}</h5>
+                    <div class="p-3 bg-light rounded">
+                        {{ query.message }}
+                    </div>
+                </div>
+
+                {% if query.attachment %}
+                <div class="mb-4">
+                    <h5>Attachment</h5>
+                    <div class="p-3 border rounded">
+                        <a href="{{ query.attachment.url }}" target="_blank" class="btn btn-outline-primary">
+                            <i class="fas fa-download me-2"></i>View/Download Attachment
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Previous Responses -->
+                {% if query.responses.exists %}
+                <div class="mb-4">
+                    <h5>Previous Responses</h5>
+                    <div class="timeline">
+                        {% for response in query.responses.all %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Response from {{ response.responder.get_full_name }}
+                                        {% if response.responder.role == 'manager' %}
+                                            <span class="badge bg-warning">Manager</span>
+                                        {% elif response.responder.role == 'hr' %}
+                                            <span class="badge bg-danger">HR</span>
+                                        {% endif %}
+                                    </strong>
+                                    <small class="text-muted">{{ response.created_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                                <div class="mt-2">
+                                    {{ response.response }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- HR Response Form -->
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">HR Response</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="response" class="form-label">HR Response Message *</label>
+                                <textarea class="form-control" id="response" name="response" rows="6" required
+                                          placeholder="Provide an official HR response to this query..."></textarea>
+                                <div class="form-text">As HR, your response carries official authority. Please ensure it is professional and comprehensive.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="mark_resolved" name="mark_resolved" checked>
+                                    <label class="form-check-label" for="mark_resolved">
+                                        Mark this query as resolved
+                                    </label>
+                                    <div class="form-text">HR responses typically resolve queries. Uncheck only if further action is needed.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-paper-plane me-2"></i>Send HR Response
+                                </button>
+                                <a href="{% url 'manage-queries' %}" class="btn btn-outline-secondary ms-auto">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Query Management
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #dee2e6;
+}
+</style>
+{% endblock %}

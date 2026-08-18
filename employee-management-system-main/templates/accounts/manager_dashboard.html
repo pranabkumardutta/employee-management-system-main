@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Manager Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ user.get_full_name|default:user.username }}</p>
+
+        <!-- Team Overview -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-primary">{{ team_size }}</h3>
+                        <p class="mb-0">Team Members</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-warning">{{ pending_leaves }}</h3>
+                        <p class="mb-0">Pending Leave Requests</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-info">{{ open_queries }}</h3>
+                        <p class="mb-0">Open Queries</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Team Leave Requests -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Team Leave Requests</h5>
+                <a href="{% url 'view-team-leaves' %}" class="btn btn-primary btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_leaves %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for leave in recent_leaves %}
+                                <tr>
+                                    <td>{{ leave.user.get_full_name }}</td>
+                                    <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                                    <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ leave.status }}">
+                                            {{ leave.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if leave.status == 'pending' %}
+                                            <a href="{% url 'review-leave' leave.id %}" class="btn btn-sm btn-outline-primary">Review</a>
+                                        {% else %}
+                                            <span class="text-muted">Reviewed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent leave requests.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Notifications -->
+         <div class="card mb-4 shadow-sm border-info">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-info"><i class="bi bi-bell"></i> Notifications</h5>
+                {% if notification_count > 0 %}
+                    <span class="badge bg-danger rounded-pill">{{ notification_count }}</span>
+                {% endif %}
+            </div>
+            
+            {% if notification_count > 0 %}
+    <div class="card mb-4 shadow-sm border-info">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-info"><i class="bi bi-bell"></i> Notifications</h5>
+            <span class="badge bg-danger rounded-pill">{{ notification_count }}</span>
+        </div>
+        
+        <div class="card-body p-0" style="max-height: 350px; overflow-y: auto;">
+            <div class="list-group list-group-flush">
+                {% for notification in notifications %}
+                    <div class="list-group-item list-group-item-action flex-column align-items-start 
+                                {% if notification.notification_type == 'BIRTHDAY' %}list-group-item-warning{% else %}list-group-item-info{% endif %}">
+                        
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 fw-bold">{{ notification.get_notification_type_display }}</h6>
+                            <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                        </div>
+                        
+                        <p class="mb-1 small">{{ notification.message }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+        </div>
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'view-team-members' %}" class="btn btn-outline-primary">View Team</a>
+                    <a href="{% url 'view-team-leaves' %}" class="btn btn-outline-warning">Manage Leaves</a>
+                    <a href="{% url 'view-team-attendance' %}" class="btn btn-outline-success">Team Attendance</a>
+                    <a href="{% url 'view-team-queries' %}" class="btn btn-outline-info">Team Queries</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manager Info -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Manager Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ manager.user.get_full_name }}</p>
+                <p><strong>Employee ID:</strong> {{ manager.employee_id }}</p>
+                <p><strong>Department:</strong> {{ manager.department }}</p>
+                <p><strong>Team Size:</strong> {{ team_size }} members</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

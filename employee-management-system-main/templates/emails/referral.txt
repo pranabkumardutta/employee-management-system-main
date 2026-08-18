@@ -1,0 +1,12 @@
+Hello {{ candidate_name }},
+
+Great news! {{ referrer_name }} thinks you'd be a perfect fit for the {{ job_title }} position at our company.
+
+To complete your application and allow our HR team to review your profile, please upload your resume using the secure link below:
+
+{{ completion_url }}
+
+We look forward to learning more about you!
+
+Best regards,
+The HR Team

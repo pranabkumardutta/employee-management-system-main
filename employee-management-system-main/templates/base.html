@@ -1,0 +1,3060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Employee Management System{% endblock %}</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    >
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        /* =========================================================
+           GLOBAL
+        ========================================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Inter',
+                -apple-system,
+                BlinkMacSystemFont,
+                'Segoe UI',
+                Roboto,
+                sans-serif;
+            letter-spacing: 0.3px;
+            margin: 0;
+        }
+
+
+        /* =========================================================
+           LOGIN PAGE
+        ========================================================= */
+
+        body.login-page .top-header,
+        body.login-page .sidebar {
+            display: none;
+        }
+
+        body.login-page .main-content {
+            margin-left: 0;
+            margin-top: 0;
+            padding: 0;
+            background-color: #f8fafc;
+            min-height: 100vh;
+        }
+
+
+        /* =========================================================
+           TOP HEADER
+        ========================================================= */
+
+        .top-header {
+            background: #ffffff;
+            padding: 16px 32px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+
+            height: 70px;
+
+            z-index: 1001;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .top-header .logo {
+            font-size: 26px;
+            font-weight: 700;
+            color: #111827;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .top-header .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #111827;
+        }
+
+        .top-header .user-name {
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            padding: 8px 14px;
+
+            border-radius: 6px;
+
+            color: #111827;
+
+            text-decoration: none;
+
+            font-weight: 500;
+
+            font-size: 1.025rem;
+        }
+
+        .top-header .user-name:hover {
+            transform: scale(1.05);
+
+            background-color: #f3f4f6;
+
+            color: #111827;
+
+            font-weight: 600;
+        }
+
+        .top-header .profile-pic {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 50%;
+
+            object-fit: cover;
+
+            border: 2px solid #d1d5db;
+
+            cursor: pointer;
+        }
+
+
+        /* =========================================================
+           SIDEBAR
+        ========================================================= */
+
+        .sidebar {
+            height: calc(100vh - 70px);
+
+            background: #ffffff;
+
+            border-right: 1px solid #e5e7eb;
+
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+
+            position: fixed;
+
+            top: 70px;
+            left: 0;
+
+            width: 250px;
+
+            z-index: 1000;
+
+            padding-top: 0;
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        /* Hide scrollbar */
+
+        .sidebar::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+        .sidebar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+
+        /* =========================================================
+           SIDEBAR NAV
+        ========================================================= */
+
+        .sidebar .nav {
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: #4b5563;
+
+            padding: 12px 18px;
+
+            margin-bottom: 4px;
+
+            border-radius: 6px;
+
+            transition: all 0.3s ease;
+
+            font-weight: 500;
+
+            position: relative;
+
+            border-left: 3px solid transparent;
+
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f3f4f6;
+
+            color: #111827;
+
+            padding-left: 22px;
+
+            border-left-color: #0ea5e9;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #dbeafe;
+
+            color: #0369a1;
+
+            border-left: 4px solid #0369a1;
+
+            padding-left: 14px;
+
+            font-weight: 600;
+        }
+
+        .sidebar .nav-link i {
+            color: #9ca3af;
+
+            transition: all 0.3s;
+
+            opacity: 0.85;
+        }
+
+        .sidebar .nav-link:hover i,
+        .sidebar .nav-link.active i {
+            color: #6b7280;
+
+            opacity: 1;
+        }
+
+
+        /* =========================================================
+           SIDEBAR MENU HEADER
+        ========================================================= */
+
+        .sidebar-menu-header {
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 10px 16px;
+
+            color: #4b5563;
+
+            font-weight: 600;
+
+            font-size: 0.85rem;
+
+            margin-bottom: 4px;
+
+            margin-top: 6px;
+
+            border-radius: 6px;
+
+            background-color: #f8fafc;
+
+            border-left: 3px solid transparent;
+
+            transition: all 0.3s ease;
+
+            user-select: none;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            position: relative;
+        }
+
+        .sidebar-menu-header span:first-child {
+            display: flex;
+
+            align-items: center;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            flex: 1;
+        }
+
+        .sidebar-menu-header:hover {
+            background-color: #f0f4f8;
+
+            color: #111827;
+
+            border-left-color: #0ea5e9;
+        }
+
+        .sidebar-menu-header.active {
+            background-color: #eff6ff;
+
+            border-left-color: #0ea5e9;
+
+            color: #0369a1;
+        }
+
+        .sidebar-menu-header .toggle-icon {
+            transition: transform 0.2s ease;
+
+            font-size: 0.65rem;
+
+            width: 12px;
+
+            opacity: 0.7;
+
+            margin-left: 8px;
+
+            flex-shrink: 0;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+        .sidebar-menu-header.active .toggle-icon {
+            transform: scaleY(-1);
+
+            opacity: 1;
+        }
+
+
+        /* =========================================================
+           SUBMENU
+        ========================================================= */
+
+        .sidebar-submenu {
+            max-height: 0;
+
+            overflow: hidden;
+
+            transition:
+                max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+            margin: 0;
+
+            list-style: none;
+
+            padding-left: 0;
+
+            white-space: nowrap;
+        }
+
+        .sidebar-submenu.show {
+            max-height: 1000px;
+        }
+
+        .sidebar-submenu .nav-item {
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar-submenu .nav-link {
+            padding-left: 35px;
+
+            font-size: 0.9rem;
+
+            color: #6b7280;
+
+            border-left: 3px solid transparent;
+
+            margin: 0;
+
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-submenu .nav-link:hover {
+            background-color: #f3f4f6;
+
+            color: #111827;
+
+            padding-left: 40px;
+
+            border-left-color: #0ea5e9;
+        }
+
+        .sidebar-submenu .nav-link.active {
+            color: #111827;
+
+            background-color: #f3f4f6;
+
+            padding-left: 35px;
+
+            border-left-color: #0ea5e9;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================================================
+           MAIN CONTENT
+        ========================================================= */
+
+        .main-content {
+            margin-left: 250px;
+
+            margin-top: 70px;
+
+            padding: 40px;
+
+            background-color: #ffffff;
+
+            min-height: calc(100vh - 70px);
+        }
+
+
+        /* =========================================================
+           CARDS
+        ========================================================= */
+
+        .card {
+            margin-bottom: 24px;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 10px;
+
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+            background-color: #ffffff;
+
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* =========================================================
+           STATUS BADGES
+        ========================================================= */
+
+        .status-badge {
+            padding: 6px 12px;
+
+            border-radius: 6px;
+
+            font-size: 0.85em;
+
+            font-weight: 600;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background-color: #fef08a;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-open {
+            background-color: #ccf0ff;
+            color: #0c4a6e;
+        }
+
+        .status-in_progress {
+            background-color: #fef08a;
+            color: #92400e;
+        }
+
+        .status-resolved {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-active {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+
+        /* =========================================================
+           BUTTONS
+        ========================================================= */
+
+        .btn-primary {
+            background-color: #111827;
+
+            border-color: #111827;
+
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: #374151;
+
+            border-color: #374151;
+        }
+
+        .btn-primary:active {
+            background-color: #1f2937;
+
+            border-color: #1f2937;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+
+            border-color: #6b7280;
+
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+
+            border-color: #4b5563;
+        }
+
+        .btn-success {
+            background-color: #059669;
+
+            border-color: #059669;
+
+            font-weight: 600;
+        }
+
+        .btn-success:hover {
+            background-color: #047857;
+
+            border-color: #047857;
+        }
+
+
+        /* =========================================================
+           LINKS
+        ========================================================= */
+
+        a {
+            color: #0ea5e9;
+
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: #0284c7;
+        }
+
+
+        /* =========================================================
+           NOTIFICATION
+        ========================================================= */
+
+        .notification-badge {
+            position: absolute;
+
+            top: 8px;
+
+            right: 8px;
+
+            width: 10px;
+
+            height: 10px;
+
+            background-color: #ef4444;
+
+            border-radius: 50%;
+
+            border: 2px solid #ffffff;
+
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+
+            animation: pulse 2s infinite;
+        }
+
+        .notification-count {
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            margin-left: auto;
+
+            flex-shrink: 0;
+
+            background-color: #fecaca;
+
+            color: #991b1b;
+
+            font-size: 0.75rem;
+
+            font-weight: 700;
+
+            border-radius: 50%;
+
+            width: 22px;
+
+            height: 22px;
+
+            border: 1px solid #fca5a5;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+
+                box-shadow:
+                    0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+
+            50% {
+                opacity: 0.7;
+
+                box-shadow:
+                    0 2px 8px rgba(239, 68, 68, 0.4);
+            }
+        }
+
+        .sidebar-menu-header.has-notification::after {
+            content: '';
+
+            position: absolute;
+
+            top: 12px;
+
+            right: 8px;
+
+            width: 8px;
+
+            height: 8px;
+
+            background-color: #ef4444;
+
+            border-radius: 50%;
+
+            animation: pulse 2s infinite;
+        }
+
+
+        /* =========================================================
+           DISABLED / COMING SOON LINKS
+        ========================================================= */
+
+        .sidebar-submenu .nav-link[href="#"] {
+            opacity: 0.65;
+        }
+
+        .sidebar-submenu .nav-link[href="#"]:hover {
+            background-color: transparent;
+
+            color: #9ca3af;
+
+            border-left-color: transparent;
+        }
+
+        .sidebar-submenu .nav-link[href="#"] i {
+            opacity: 0.5;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 768px) {
+
+            .top-header {
+                padding: 14px 18px;
+            }
+
+            .top-header .logo {
+                font-size: 22px;
+            }
+
+            .top-header .user-name {
+                display: none;
+            }
+
+            .sidebar {
+                width: 220px;
+            }
+
+            .main-content {
+                margin-left: 220px;
+
+                padding: 25px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body{% block body_class %}{% endblock %}>
+
+    <!-- =========================================================
+         TOP HEADER
+    ========================================================= -->
+
+    <div class="top-header">
+
+        <a
+            class="logo"
+            href="{% if user.role == 'hr' %}{% url 'hr-dashboard' %}{% elif user.role == 'manager' %}{% url 'manager-dashboard' %}{% elif user.role == 'admin' %}{% url 'admin_dashboard' %}{% else %}{% url 'employee-dashboard' %}{% endif %}"
+        >
+            EMS
+        </a>
+
+        {% if user.is_authenticated %}
+
+            <div class="user-profile">
+
+                <a
+                    href="{% url 'view-profile' %}"
+                    class="user-name"
+                    title="Go to Profile"
+                >
+                    {{ user.get_full_name|default:user.username|title }}
+                </a>
+
+                {% if user.profile_picture %}
+
+                    <img
+                        src="{{ user.profile_picture.url }}"
+                        alt="Profile"
+                        class="profile-pic"
+                    >
+
+                {% else %}
+
+                    <i
+                        class="fas fa-user-circle"
+                        style="font-size: 40px;"
+                    ></i>
+
+                {% endif %}
+
+                <a
+                    href="{% url 'logout' %}"
+                    title="Logout"
+                >
+                    <i
+                        class="fas fa-sign-out-alt"
+                        style="font-size: 18px;"
+                    ></i>
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <a
+                href="{% url 'login' %}"
+                style="color: #111827; text-decoration: none;"
+            >
+                Login
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =========================================================
+         SIDEBAR
+    ========================================================= -->
+
+    <div class="sidebar">
+
+        {% if user.is_authenticated %}
+
+            <ul class="nav flex-column">
+
+
+                <!-- =================================================
+                     HR MENU
+                ================================================= -->
+
+                {% if user.role == 'hr' %}
+
+                    <!-- HR Dashboard -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'hr-dashboard' %}active{% endif %}"
+                            href="{% url 'hr-dashboard' %}"
+                        >
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            HR Dashboard
+                        </a>
+
+                    </li>
+
+
+                    <!-- CORE HR -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-sitemap me-2"></i>
+                                Core HR
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'manage-employees' or request.resolver_match.url_name == 'add-employee' or request.resolver_match.url_name == 'edit-employee' or request.resolver_match.url_name == 'view-employee' or request.resolver_match.url_name == 'deactivate-employee' or request.resolver_match.url_name == 'activate-employee' or request.resolver_match.url_name == 'assign-manager' %}active{% endif %}"
+                                    href="{% url 'manage-employees' %}"
+                                >
+                                    <i class="fas fa-database me-2"></i>
+                                    Employee Database
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'manage-document' %}active{% endif %}"
+                                    href="{% url 'manage-document' %}"
+                                >
+                                    <i class="fas fa-file-archive me-2"></i>
+                                    Document Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'manage-document-types' or request.resolver_match.url_name == 'add-document-type' or request.resolver_match.url_name == 'edit-document-type' %}active{% endif %}"
+                                    href="{% url 'manage-document-types' %}"
+                                >
+                                    <i class="fas fa-cogs me-2"></i>
+                                    Document Lists
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-project-diagram me-2"></i>
+                                    Lifecycle Tracking
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-user-tie me-2"></i>
+                                    Employee Self-Service
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- WORKFORCE MANAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-briefcase me-2"></i>
+                                Workforce Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'employee-attendance' %}active{% endif %}"
+                                    href="{% url 'employee-attendance' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    Attendance Tracking
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-fingerprint me-2"></i>
+                                    Biometric/GPS
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-list-check me-2"></i>
+                                    Timesheets
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'leave-status' or request.resolver_match.url_name == 'apply-leave' %}active{% endif %}"
+                                    href="{% url 'leave-status' %}"
+                                >
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Leave Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-file-contract me-2"></i>
+                                    Leave Policies
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-calendar-week me-2"></i>
+                                    Shift Scheduling
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- PAYROLL -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-coins me-2"></i>
+                                Payroll & Compliance
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-calculator me-2"></i>
+                                    Salary Processing
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-receipt me-2"></i>
+                                    Payslip Generation
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-gift me-2"></i>
+                                    Bonus & Incentives
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-percent me-2"></i>
+                                    Tax Calculation (TDS)
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-university me-2"></i>
+                                    PF & ESI Management
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-certificate me-2"></i>
+                                    Form 16 Generation
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-pdf me-2"></i>
+                                    Compliance Reports
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- RECRUITMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-handshake me-2"></i>
+                                Recruitment (ATS)
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'job-board' or request.resolver_match.url_name == 'create-job' %}active{% endif %}"
+                                    href="{% url 'job-board' %}"
+                                >
+                                    <i class="fas fa-briefcase me-2"></i>
+                                    Job Posting
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-upload me-2"></i>
+                                    Resume Parsing
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-users me-2"></i>
+                                    Candidate Pipeline
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'applicant-tracking' %}active{% endif %}"
+                                    href="{% url 'applicant-tracking' %}"
+                                >
+                                    <i class="fas fa-list-ul me-2"></i>
+                                    Applicant Tracking
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'scheduled-interviews' %}active{% endif %}"
+                                    href="{% url 'scheduled-interviews' %}"
+                                >
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Scheduled Interviews
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    Offer Letters
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- ONBOARDING -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-door-open me-2"></i>
+                                Onboarding & Exit
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-import me-2"></i>
+                                    Digital Onboarding
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-tasks me-2"></i>
+                                    Task Management
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-hourglass-half me-2"></i>
+                                    Probation Tracking
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-door-closed me-2"></i>
+                                    Resignation
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-comments me-2"></i>
+                                    Exit Interviews
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-check me-2"></i>
+                                    Full & Final Settlement
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- PERFORMANCE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-star me-2"></i>
+                                Performance Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    Goal Setting (KPI/OKR)
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Performance Reviews
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-sync-alt me-2"></i>
+                                    360-Degree Feedback
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    Appraisal Management
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- EMPLOYEE ENGAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-comments me-2"></i>
+                                Employee Engagement
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'query-status' or request.resolver_match.url_name == 'submit-query' %}active{% endif %}"
+                                    href="{% url 'query-status' %}"
+                                >
+                                    <i class="fas fa-question-circle me-2"></i>
+                                    Queries/Support
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-comment-dots me-2"></i>
+                                    Surveys & Feedback
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-award me-2"></i>
+                                    Rewards & Recognition
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- HR REPORTS -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-chart-bar me-2"></i>
+                                HR Analytics & Reporting
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'hr-reports' %}active{% endif %}"
+                                    href="{% url 'hr-reports' %}"
+                                >
+                                    <i class="fas fa-chart-pie me-2"></i>
+                                    View Reports
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-csv me-2"></i>
+                                    Custom Reports
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Attrition Analysis
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-database me-2"></i>
+                                    Workforce Analytics
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- SECURITY -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header {% if pending_reset_count > 0 %}has-notification{% endif %}"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+
+                                <i class="fas fa-lock me-2"></i>
+                                Security & Settings
+
+                                {% if pending_reset_count > 0 %}
+
+                                    <span
+                                        class="notification-badge"
+                                        title="{{ pending_reset_count }} pending request(s)"
+                                    ></span>
+
+                                {% endif %}
+
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'password-reset-requests' %}active{% endif %}"
+                                    href="{% url 'password-reset-requests' %}"
+                                >
+
+                                    <i class="fas fa-key me-2"></i>
+                                    Password Reset Requests
+
+                                    {% if pending_reset_count > 0 %}
+
+                                        <span
+                                            class="notification-count"
+                                            title="Pending requests"
+                                        >
+                                            {{ pending_reset_count }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- HR PROFILE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-user me-2"></i>
+                                Profile
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'view-profile' %}active{% endif %}"
+                                    href="{% url 'view-profile' %}"
+                                >
+                                    <i class="fas fa-user me-2"></i>
+                                    Profile Details
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'attendance-records' or request.resolver_match.url_name == 'punch-in' or request.resolver_match.url_name == 'punch-out' %}active{% endif %}"
+                                    href="{% url 'attendance-records' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    My Attendance
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                <!-- =================================================
+                     ADMIN MENU
+                ================================================= -->
+
+                {% elif user.role == 'admin' %}
+
+
+                    <!-- ADMIN DASHBOARD -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                            href="{% url 'admin_dashboard' %}"
+                        >
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Admin Dashboard
+                        </a>
+
+                    </li>
+
+
+                    <!-- USER MANAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-users me-2"></i>
+                                User Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link"
+                                    href="{% url 'manage-users'%}"
+                                    title=" Manage Users"
+                                >
+                                    <i class="fas fa-users-cog me-2"></i>
+                                    Manage Users
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link"
+                                    href=" "
+                                    title="Create User"
+                                >
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Create User
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-user-shield me-2"></i>
+                                    User Roles
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-user-lock me-2"></i>
+                                    Permissions
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-user-slash me-2"></i>
+                                    Inactive Users
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- EMPLOYEE MANAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-user-tie me-2"></i>
+                                Employee Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'manage-employees' or request.resolver_match.url_name == 'add-employee' or request.resolver_match.url_name == 'edit-employee' or request.resolver_match.url_name == 'view-employee' or request.resolver_match.url_name == 'activate-employee' or request.resolver_match.url_name == 'deactivate-employee' or request.resolver_match.url_name == 'assign-manager' %}active{% endif %}"
+                                    href="{% url 'manage-employees' %}"
+                                >
+                                    <i class="fas fa-database me-2"></i>
+                                    Employee Database
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'manage-document' %}active{% endif %}"
+                                    href="{% url 'manage-document' %}"
+                                >
+                                    <i class="fas fa-file-archive me-2"></i>
+                                    Document Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'manage-document-types' %}active{% endif %}"
+                                    href="{% url 'manage-document-types' %}"
+                                >
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    Document Types
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-user-check me-2"></i>
+                                    Employee Status
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-user-tie me-2"></i>
+                                    Reporting Managers
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- ORGANIZATION -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-sitemap me-2"></i>
+                                Organization
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-building me-2"></i>
+                                    Departments
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-briefcase me-2"></i>
+                                    Designations
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-layer-group me-2"></i>
+                                    Organization Structure
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-user-friends me-2"></i>
+                                    Reporting Hierarchy
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- HR MANAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-users-cog me-2"></i>
+                                HR Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'employee-attendance' %}active{% endif %}"
+                                    href="{% url 'employee-attendance' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    Attendance
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'leave-status' or request.resolver_match.url_name == 'apply-leave' %}active{% endif %}"
+                                    href="{% url 'leave-status' %}"
+                                >
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Leave Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-money-check-alt me-2"></i>
+                                    Payroll
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-star me-2"></i>
+                                    Performance
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-graduation-cap me-2"></i>
+                                    Training
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- RECRUITMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-handshake me-2"></i>
+                                Recruitment
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'job-board' or request.resolver_match.url_name == 'create-job' %}active{% endif %}"
+                                    href="{% url 'job-board' %}"
+                                >
+                                    <i class="fas fa-briefcase me-2"></i>
+                                    Job Posting
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'applicant-tracking' %}active{% endif %}"
+                                    href="{% url 'applicant-tracking' %}"
+                                >
+                                    <i class="fas fa-users me-2"></i>
+                                    Applicants
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'scheduled-interviews' %}active{% endif %}"
+                                    href="{% url 'scheduled-interviews' %}"
+                                >
+                                    <i class="fas fa-calendar-check me-2"></i>
+                                    Interviews
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    Offer Letters
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- ATTENDANCE & LEAVE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-calendar-check me-2"></i>
+                                Attendance & Leave
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'employee-attendance' %}active{% endif %}"
+                                    href="{% url 'employee-attendance' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    Attendance Tracking
+                                </a>
+
+                            </li>
+
+                            <!-- FIXED -->
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'leave-status' or request.resolver_match.url_name == 'apply-leave' %}active{% endif %}"
+                                    href="{% url 'leave-status' %}"
+                                >
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Leave Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-file-contract me-2"></i>
+                                    Leave Policies
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- REPORTS -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Reports & Analytics
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'hr-reports' %}active{% endif %}"
+                                    href="{% url 'hr-reports' %}"
+                                >
+                                    <i class="fas fa-chart-pie me-2"></i>
+                                    HR Reports
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Workforce Analytics
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-user-minus me-2"></i>
+                                    Attrition Analysis
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-export me-2"></i>
+                                    Export Reports
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- NOTIFICATIONS -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-bell me-2"></i>
+                                Notifications
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-bell me-2"></i>
+                                    All Notifications
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-bullhorn me-2"></i>
+                                    Announcements
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- SECURITY -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-lock me-2"></i>
+                                Security & Settings
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'password-reset-requests' %}active{% endif %}"
+                                    href="{% url 'password-reset-requests' %}"
+                                >
+
+                                    <i class="fas fa-key me-2"></i>
+                                    Password Reset Requests
+
+                                    {% if pending_reset_count > 0 %}
+
+                                        <span
+                                            class="notification-count"
+                                            title="Pending requests"
+                                        >
+                                            {{ pending_reset_count }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-user-shield me-2"></i>
+                                    Roles & Permissions
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-history me-2"></i>
+                                    Activity Logs
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-cog me-2"></i>
+                                    System Settings
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- ADMIN PROFILE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-user me-2"></i>
+                                Profile
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'view-profile' %}active{% endif %}"
+                                    href="{% url 'view-profile' %}"
+                                >
+                                    <i class="fas fa-user me-2"></i>
+                                    Profile Details
+                                </a>
+
+                            </li>
+
+                            <!-- FIXED -->
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'attendance-records' or request.resolver_match.url_name == 'punch-in' or request.resolver_match.url_name == 'punch-out' %}active{% endif %}"
+                                    href="{% url 'attendance-records' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    My Attendance
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- LOGOUT -->
+
+                    <li class="nav-item mt-2">
+
+                        <a
+                            class="nav-link text-danger"
+                            href="{% url 'logout' %}"
+                        >
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Logout
+                        </a>
+
+                    </li>
+
+
+                <!-- =================================================
+                     MANAGER MENU
+                ================================================= -->
+
+                {% elif user.role == 'manager' %}
+
+
+                    <!-- MANAGER DASHBOARD -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'manager-dashboard' %}active{% endif %}"
+                            href="{% url 'manager-dashboard' %}"
+                        >
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Manager Dashboard
+                        </a>
+
+                    </li>
+
+
+                    <!-- TEAM MANAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-people-group me-2"></i>
+                                Team Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'view-team-members' %}active{% endif %}"
+                                    href="{% url 'view-team-members' %}"
+                                >
+                                    <i class="fas fa-users me-2"></i>
+                                    My Team
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'view-team-attendance' %}active{% endif %}"
+                                    href="{% url 'view-team-attendance' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    Team Attendance
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- WORKFORCE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-briefcase me-2"></i>
+                                Workforce Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'attendance-records' or request.resolver_match.url_name == 'punch-in' or request.resolver_match.url_name == 'punch-out' %}active{% endif %}"
+                                    href="{% url 'attendance-records' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    Attendance Tracking
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'leave-status' or request.resolver_match.url_name == 'apply-leave' %}active{% endif %}"
+                                    href="{% url 'leave-status' %}"
+                                >
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Leave Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-file-contract me-2"></i>
+                                    Leave Policies
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-list-check me-2"></i>
+                                    Timesheets
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- PERFORMANCE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-star me-2"></i>
+                                Performance Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    Goal Setting
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Performance Reviews
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-sync-alt me-2"></i>
+                                    360-Degree Feedback
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- EMPLOYEE ENGAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-comments me-2"></i>
+                                Employee Engagement
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'query-status' or request.resolver_match.url_name == 'submit-query' %}active{% endif %}"
+                                    href="{% url 'query-status' %}"
+                                >
+                                    <i class="fas fa-question-circle me-2"></i>
+                                    Queries/Support
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-comment-dots me-2"></i>
+                                    Surveys & Feedback
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-award me-2"></i>
+                                    Rewards & Recognition
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- MANAGER PROFILE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-user me-2"></i>
+                                Profile
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'view-profile' %}active{% endif %}"
+                                    href="{% url 'view-profile' %}"
+                                >
+                                    <i class="fas fa-user me-2"></i>
+                                    Profile Details
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="{% url 'document-hub' %}"
+                                    title="Upload Documents"
+                                >
+                                    <i class="fas fa-file me-2"></i>
+                                    Upload Documents
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'attendance-records' or request.resolver_match.url_name == 'punch-in' or request.resolver_match.url_name == 'punch-out' %}active{% endif %}"
+                                    href="{% url 'attendance-records' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    My Attendance
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                <!-- =================================================
+                     EMPLOYEE MENU
+                ================================================= -->
+
+                {% else %}
+
+
+                    <!-- EMPLOYEE DASHBOARD -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'employee-dashboard' %}active{% endif %}"
+                            href="{% url 'employee-dashboard' %}"
+                        >
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Dashboard
+                        </a>
+
+                    </li>
+
+
+                    <!-- WORK MANAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-briefcase me-2"></i>
+                                Work Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'attendance-records' or request.resolver_match.url_name == 'punch-in' or request.resolver_match.url_name == 'punch-out' %}active{% endif %}"
+                                    href="{% url 'attendance-records' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    Attendance Tracking
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'leave-status' or request.resolver_match.url_name == 'apply-leave' %}active{% endif %}"
+                                    href="{% url 'leave-status' %}"
+                                >
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Leave Management
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="#"
+                                    title="Coming soon"
+                                >
+                                    <i class="fas fa-list-check me-2"></i>
+                                    Timesheets
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- PERFORMANCE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-star me-2"></i>
+                                Performance Management
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    My Goals
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Performance Reviews
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-sync-alt me-2"></i>
+                                    Feedback
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- LEARNING -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-graduation-cap me-2"></i>
+                                Learning & Development
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-book me-2"></i>
+                                    Training Programs
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-certificate me-2"></i>
+                                    My Certifications
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'job-board' or request.resolver_match.url_name == 'create-job' %}active{% endif %}"
+                                    href="{% url 'job-board' %}"
+                                >
+                                    <i class="fas fa-briefcase me-2"></i>
+                                    Job Posting
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- EMPLOYEE ENGAGEMENT -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-comments me-2"></i>
+                                Employee Engagement
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'query-status' or request.resolver_match.url_name == 'submit-query' %}active{% endif %}"
+                                    href="{% url 'query-status' %}"
+                                >
+                                    <i class="fas fa-question-circle me-2"></i>
+                                    Queries/Support
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-comment-dots me-2"></i>
+                                    Surveys
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" title="Coming soon">
+                                    <i class="fas fa-award me-2"></i>
+                                    Recognition
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- EMPLOYEE PROFILE -->
+
+                    <li class="nav-item">
+
+                        <div
+                            class="sidebar-menu-header"
+                            onclick="toggleMenu(this)"
+                        >
+
+                            <span>
+                                <i class="fas fa-user me-2"></i>
+                                Profile
+                            </span>
+
+                            <span class="toggle-icon">▼</span>
+
+                        </div>
+
+                        <ul class="sidebar-submenu">
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'view-profile' %}active{% endif %}"
+                                    href="{% url 'view-profile' %}"
+                                >
+                                    <i class="fas fa-user me-2"></i>
+                                    Profile Details
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link"
+                                    href="{% url 'document-hub' %}"
+                                    title="Upload Documents"
+                                >
+                                    <i class="fas fa-file me-2"></i>
+                                    Upload Documents
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a
+                                    class="nav-link {% if request.resolver_match.url_name == 'attendance-records' or request.resolver_match.url_name == 'punch-in' or request.resolver_match.url_name == 'punch-out' %}active{% endif %}"
+                                    href="{% url 'attendance-records' %}"
+                                >
+                                    <i class="fas fa-clock me-2"></i>
+                                    My Attendance
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                {% endif %}
+
+            </ul>
+
+
+        {% else %}
+
+
+            <!-- NOT AUTHENTICATED -->
+
+            <ul class="nav flex-column">
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'login' %}"
+                    >
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Login
+                    </a>
+
+                </li>
+
+            </ul>
+
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =========================================================
+         MAIN CONTENT
+    ========================================================= -->
+
+    <div class="main-content">
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div
+                    class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                    role="alert"
+                >
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                    ></button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        {% block content %}{% endblock %}
+
+    </div>
+
+
+    <!-- =========================================================
+         BOOTSTRAP JS
+    ========================================================= -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+
+    <!-- =========================================================
+         SIDEBAR TOGGLE
+    ========================================================= -->
+
+    <script>
+
+        function toggleMenu(header) {
+
+            /*
+             * Find submenu belonging to this header.
+             */
+
+            let submenu = header.nextElementSibling;
+
+            while (
+                submenu &&
+                !submenu.classList.contains('sidebar-submenu')
+            ) {
+                submenu = submenu.nextElementSibling;
+            }
+
+            if (!submenu) {
+                return;
+            }
+
+
+            /*
+             * Check whether current submenu is already open.
+             */
+
+            const isOpen = submenu.classList.contains('show');
+
+
+            /*
+             * Close all other menus.
+             */
+
+            document
+                .querySelectorAll('.sidebar-submenu.show')
+                .forEach(function(menu) {
+
+                    if (menu !== submenu) {
+
+                        menu.classList.remove('show');
+
+
+                        /*
+                         * Remove active class from its header.
+                         */
+
+                        let prevElement =
+                            menu.previousElementSibling;
+
+                        while (
+                            prevElement &&
+                            !prevElement.classList.contains(
+                                'sidebar-menu-header'
+                            )
+                        ) {
+                            prevElement =
+                                prevElement.previousElementSibling;
+                        }
+
+                        if (prevElement) {
+                            prevElement.classList.remove('active');
+                        }
+
+                    }
+
+                });
+
+
+            /*
+             * Toggle current menu.
+             */
+
+            if (isOpen) {
+
+                submenu.classList.remove('show');
+
+                header.classList.remove('active');
+
+            } else {
+
+                submenu.classList.add('show');
+
+                header.classList.add('active');
+
+            }
+
+        }
+
+
+        /*
+         * Automatically open the menu containing
+         * the active page.
+         */
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            function() {
+
+                const activeNavLink =
+                    document.querySelector(
+                        '.sidebar-submenu .nav-link.active'
+                    );
+
+
+                if (activeNavLink) {
+
+                    /*
+                     * Find parent submenu.
+                     */
+
+                    const parentSubmenu =
+                        activeNavLink.closest(
+                            '.sidebar-submenu'
+                        );
+
+
+                    if (parentSubmenu) {
+
+                        /*
+                         * Find corresponding menu header.
+                         */
+
+                        let prevElement =
+                            parentSubmenu.previousElementSibling;
+
+
+                        while (
+                            prevElement &&
+                            !prevElement.classList.contains(
+                                'sidebar-menu-header'
+                            )
+                        ) {
+
+                            prevElement =
+                                prevElement.previousElementSibling;
+
+                        }
+
+
+                        /*
+                         * Open submenu.
+                         */
+
+                        parentSubmenu.classList.add('show');
+
+
+                        if (prevElement) {
+
+                            prevElement.classList.add('active');
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

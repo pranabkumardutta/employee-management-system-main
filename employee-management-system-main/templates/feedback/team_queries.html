@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% block title %}Team Queries{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Team Queries & Feedback</h2>
+            <a href="{% url 'view-team-members' %}" class="btn btn-outline-secondary">Back to Team</a>
+        </div>
+
+        <!-- Query Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-info">{{ open_count }}</h4>
+                        <p class="mb-0">Open</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-warning">{{ in_progress_count }}</h4>
+                        <p class="mb-0">In Progress</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-success">{{ resolved_count }}</h4>
+                        <p class="mb-0">Resolved</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-secondary">{{ queries | length}}</h4>
+                        <p class="mb-0">Total</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <ul class="nav nav-tabs mb-4" id="queryTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="open-tab" data-bs-toggle="tab" data-bs-target="#open" type="button" role="tab">Open ({{ open_count }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="in-progress-tab" data-bs-toggle="tab" data-bs-target="#in-progress" type="button" role="tab">In Progress ({{ in_progress_count }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="resolved-tab" data-bs-toggle="tab" data-bs-target="#resolved" type="button" role="tab">Resolved ({{ resolved_count}})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="all-queries-tab" data-bs-toggle="tab" data-bs-target="#all-queries" type="button" role="tab">All ({{ queries | length}})</button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="queryTabsContent">
+            <!-- Open Queries -->
+            <div class="tab-pane fade show active" id="open" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if open_queries %}
+                        <div class="accordion" id="openQueriesAccordion">
+                            {% for query in open_queries %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ query.id }}">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ query.id }}">
+                                        <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                            <div>
+                                                <strong>{{ query.user.get_full_name }}</strong>
+                                                <span class="badge bg-info ms-2">{{ query.get_category_display }}</span>
+                                            </div>
+                                            <small class="text-muted">{{ query.created_at|date:"M d, Y H:i" }}</small>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ query.id }}" class="accordion-collapse collapse" data-bs-parent="#openQueriesAccordion">
+                                    <div class="accordion-body">
+                                        <div class="mb-3">
+                                            <strong>Subject:</strong> {{ query.subject }}
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Message:</strong><br>
+                                            {{ query.message }}
+                                        </div>
+                                        {% if query.attachment %}
+                                        <div class="mb-3">
+                                            <strong>Attachment:</strong>
+                                            <a href="{{ query.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View Attachment</a>
+                                        </div>
+                                        {% endif %}
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'respond-to-query' query.id %}" class="btn btn-warning btn-sm">Start Responding</a>
+                                            <a href="{% url 'query-detail' query.id %}" class="btn btn-outline-info btn-sm">View Details</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No open queries.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- In Progress Queries -->
+            <div class="tab-pane fade" id="in-progress" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if in_progress_queries %}
+                        <div class="accordion" id="inProgressQueriesAccordion">
+                            {% for query in in_progress_queries %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ query.id }}">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ query.id }}">
+                                        <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                            <div>
+                                                <strong>{{ query.user.get_full_name }}</strong>
+                                                <span class="badge bg-warning ms-2">{{ query.get_category_display }}</span>
+                                            </div>
+                                            <small class="text-muted">{{ query.created_at|date:"M d, Y H:i" }}</small>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ query.id }}" class="accordion-collapse collapse" data-bs-parent="#inProgressQueriesAccordion">
+                                    <div class="accordion-body">
+                                        <div class="mb-3">
+                                            <strong>Subject:</strong> {{ query.subject }}
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Message:</strong><br>
+                                            {{ query.message }}
+                                        </div>
+                                        {% if query.attachment %}
+                                        <div class="mb-3">
+                                            <strong>Attachment:</strong>
+                                            <a href="{{ query.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View Attachment</a>
+                                        </div>
+                                        {% endif %}
+                                        <div class="mb-3">
+                                            <strong>Started responding on:</strong> {{ query.updated_at|date:"M d, Y H:i" }}
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'respond-to-query' query.id %}" class="btn btn-success btn-sm">Respond</a>
+                                            <a href="{% url 'query-detail' query.id %}" class="btn btn-outline-info btn-sm">View Details</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No queries in progress.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resolved Queries -->
+            <div class="tab-pane fade" id="resolved" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if resolved_count %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Subject</th>
+                                        <th>Category</th>
+                                        <th>Submitted</th>
+                                        <th>Resolved</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for query in resolved_queries %}
+                                    <tr>
+                                        <td>{{ query.user.get_full_name }}</td>
+                                        <td>{{ query.subject|truncatechars:50 }}</td>
+                                        <td>{{ query.get_category_display }}</td>
+                                        <td>{{ query.created_at|date:"M d, Y" }}</td>
+                                        <td>{{ query.updated_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'query-detail' query.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No resolved queries.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Queries -->
+            <div class="tab-pane fade" id="all-queries" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if total_count %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Subject</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Submitted</th>
+                                        <th>Last Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for query in queries %}
+                                    <tr>
+                                        <td>{{ query.user.get_full_name }}</td>
+                                        <td>{{ query.subject|truncatechars:50 }}</td>
+                                        <td>{{ query.get_category_display }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ query.status }}">
+                                                {{ query.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ query.created_at|date:"M d, Y" }}</td>
+                                        <td>{{ query.updated_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'query-detail' query.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No queries found.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

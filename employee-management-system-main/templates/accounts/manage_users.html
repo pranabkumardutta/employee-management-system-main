@@ -1,0 +1,842 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+
+<style>
+
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .manage-users {
+        padding: 25px;
+    }
+
+    /* Header */
+
+    .page-header {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 22px 25px;
+        margin-bottom: 25px;
+        border: 1px solid #e9ecef;
+    }
+
+    .page-header h2 {
+        margin: 0;
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .page-header p {
+        margin: 5px 0 0;
+        color: #6c757d;
+    }
+
+    /* Statistics */
+
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 20px;
+        height: 100%;
+        transition: 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+    }
+
+    .stat-title {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .stat-number {
+        font-size: 28px;
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f3f5;
+        font-size: 20px;
+    }
+
+    /* Filters */
+
+    .filter-box {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 25px;
+        margin-bottom: 20px;
+    }
+
+    .filter-box label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 6px;
+    }
+
+    /* Table */
+
+    .table-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table-card-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .table-card-header h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #f8f9fa;
+        color: #495057;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 14px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 14px;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .user-email {
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    /* Avatar */
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #495057;
+    }
+
+    /* Badges */
+
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-inactive {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .role-badge {
+        background: #e7f1ff;
+        color: #0d6efd;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    /* Empty */
+
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 45px;
+        margin-bottom: 15px;
+    }
+
+</style>
+
+
+<div class="container-fluid manage-users">
+
+    <!-- =========================
+         PAGE HEADER
+    ========================== -->
+
+    <div class="page-header">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div>
+                <h2>
+                    <i class="bi bi-people me-2"></i>
+                    Manage Users
+                </h2>
+
+                <p>
+                    View and manage all users in the system.
+                </p>
+            </div>
+
+            <div>
+                <a href="{% url 'add-employee' %}"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-person-plus me-1"></i>
+                    Add User
+
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         STATISTICS
+    ========================== -->
+
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between">
+
+                    <div>
+                        <div class="stat-title">
+                            Total Users
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_users }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between">
+
+                    <div>
+                        <div class="stat-title">
+                            Active Users
+                        </div>
+
+                        <div class="stat-number">
+                            {{ active_users }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between">
+
+                    <div>
+                        <div class="stat-title">
+                            Inactive Users
+                        </div>
+
+                        <div class="stat-number">
+                            {{ inactive_users }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between">
+
+                    <div>
+                        <div class="stat-title">
+                            Employees
+                        </div>
+
+                        <div class="stat-number">
+                            {{ employee_count }}
+                        </div>
+                    </div>
+
+                    <div class="stat-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         FILTERS
+    ========================== -->
+
+    <div class="filter-box">
+
+        <form method="GET">
+
+            <div class="row g-3 align-items-end">
+
+                <!-- Search -->
+
+                <div class="col-lg-4">
+
+                    <label>
+                        Search User
+                    </label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ search }}"
+                            class="form-control"
+                            placeholder="Name, email or username">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Role -->
+
+                <div class="col-lg-2">
+
+                    <label>
+                        Role
+                    </label>
+
+                    <select name="role"
+                            class="form-select">
+
+                        <option value="">
+                            All Roles
+                        </option>
+
+                        <option value="employee"
+                            {% if selected_role == 'employee' %}selected{% endif %}>
+                            Employee
+                        </option>
+
+                        <option value="manager"
+                            {% if selected_role == 'manager' %}selected{% endif %}>
+                            Manager
+                        </option>
+
+                        <option value="hr"
+                            {% if selected_role == 'hr' %}selected{% endif %}>
+                            HR
+                        </option>
+
+                        <option value="admin"
+                            {% if selected_role == 'admin' %}selected{% endif %}>
+                            Admin
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Status -->
+
+                <div class="col-lg-2">
+
+                    <label>
+                        Status
+                    </label>
+
+                    <select name="status"
+                            class="form-select">
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option value="active"
+                            {% if selected_status == 'active' %}selected{% endif %}>
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                            {% if selected_status == 'inactive' %}selected{% endif %}>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Filter -->
+
+                <div class="col-lg-2">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+
+                        <i class="bi bi-funnel me-1"></i>
+                        Filter
+
+                    </button>
+
+                </div>
+
+
+                <!-- Clear -->
+
+                <div class="col-lg-2">
+
+                    <a href="{% url 'manage-users' %}"
+                       class="btn btn-light border w-100">
+
+                        <i class="bi bi-x-lg me-1"></i>
+                        Clear
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================
+         USER TABLE
+    ========================== -->
+
+    <div class="table-card">
+
+        <div class="table-card-header">
+
+            <h5>
+                All Users
+            </h5>
+
+            <span class="text-muted small">
+                {{ users|length }} users found
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>User</th>
+
+                        <th>Role</th>
+
+                        <th>Employee ID</th>
+
+                        <th>Department</th>
+
+                        <th>Designation</th>
+
+                        <th>Status</th>
+
+                        <th>Joined</th>
+
+                        <th class="text-center">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for user in users %}
+
+                    <tr>
+
+                        <!-- User -->
+
+                        <td>
+
+                            <div class="d-flex align-items-center gap-2">
+
+                                <div class="user-avatar">
+
+                                    {% if user.first_name %}
+                                        {{ user.first_name|first|upper }}
+                                    {% else %}
+                                        {{ user.username|first|upper }}
+                                    {% endif %}
+
+                                </div>
+
+                                <div>
+
+                                    <div class="user-name">
+
+                                        {{ user.get_full_name|default:user.username }}
+
+                                    </div>
+
+                                    <div class="user-email">
+
+                                        {{ user.email }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Role -->
+
+                        <td>
+
+                            <span class="role-badge">
+
+                                {{ user.role }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Employee ID -->
+
+                        <td>
+
+                            {% if user.employee_profile %}
+
+                                {{ user.employee_profile.employee_id }}
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Department -->
+
+                        <td>
+
+                            {% if user.employee_profile.department %}
+
+                                {{ user.employee_profile.department }}
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Designation -->
+
+                        <td>
+
+                            {% if user.employee_profile.designation %}
+
+                                {{ user.employee_profile.designation }}
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Status -->
+
+                        <td>
+
+                            {% if user.is_active %}
+
+                                <span class="status-badge status-active">
+
+                                    Active
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-inactive">
+
+                                    Inactive
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Joined -->
+
+                        <td>
+
+                            {% if user.date_joined %}
+
+                                {{ user.date_joined|date:"d M Y" }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        <td class="text-center">
+
+                            <div class="dropdown">
+
+                                <button
+                                    class="btn btn-sm btn-light border"
+                                    type="button"
+                                    data-bs-toggle="dropdown">
+
+                                    <i class="bi bi-three-dots-vertical"></i>
+
+                                </button>
+
+
+                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           href="">
+
+                                            <i class="bi bi-eye me-2"></i>
+                                            View
+
+                                        </a>
+
+                                    </li>
+
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           href=" ">
+
+                                            <i class="bi bi-pencil me-2"></i>
+                                            Edit
+
+                                        </a>
+
+                                    </li>
+
+
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+
+
+                                    {% if user.is_active %}
+
+                                        <li>
+
+                                            <a class="dropdown-item text-warning"
+                                               href="">
+
+                                                <i class="bi bi-person-dash me-2"></i>
+                                                Deactivate
+
+                                            </a>
+
+                                        </li>
+
+                                    {% else %}
+
+                                        <li>
+
+                                            <a class="dropdown-item text-success"
+                                               href=" ">
+
+                                                <i class="bi bi-person-check me-2"></i>
+                                                Activate
+
+                                            </a>
+
+                                        </li>
+
+                                    {% endif %}
+
+
+                                    <li>
+
+                                        <a class="dropdown-item text-danger"
+                                           href=" "
+                                           onclick="return confirm('Are you sure you want to delete this user?');">
+
+                                            <i class="bi bi-trash me-2"></i>
+                                            Delete
+
+                                        </a>
+
+                                    </li>
+
+                                </ul>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            <div class="empty-state">
+
+                                <i class="bi bi-people"></i>
+
+                                <h5>
+                                    No users found
+                                </h5>
+
+                                <p>
+                                    Try changing your search or filters.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

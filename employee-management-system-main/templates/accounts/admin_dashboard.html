@@ -1,0 +1,1373 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+body {
+    background: #f6f8fb;
+}
+
+.admin-dashboard {
+    padding-bottom: 50px;
+}
+
+
+/* =========================================================
+   DASHBOARD HEADER
+========================================================= */
+
+.dashboard-header {
+    background: #ffffff;
+    border: 1px solid #e9edf2;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.dashboard-header h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.dashboard-header p {
+    font-size: 0.82rem;
+    color: #6b7280;
+}
+
+.admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5ff;
+    color: #0d6efd;
+    border: 1px solid #dce7ff;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   COMMON CARD
+========================================================= */
+
+.dashboard-card {
+    background: #ffffff;
+    border: 1px solid #e9edf2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+    height: 100%;
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   STAT CARDS
+========================================================= */
+
+.stat-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e9edf2;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 118px;
+    height: 100%;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #dce3ec;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+}
+
+.stat-content {
+    min-width: 0;
+}
+
+.stat-title {
+    color: #7a8491;
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 7px;
+}
+
+.stat-number {
+    color: #1f2937;
+    font-size: 1.55rem;
+    line-height: 1;
+    font-weight: 750;
+}
+
+.stat-description {
+    color: #9aa3ad;
+    font-size: 0.68rem;
+    margin-top: 7px;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f0f5ff;
+    color: #0d6efd;
+
+    font-size: 1.05rem;
+}
+
+
+/* Different icon backgrounds */
+
+.stat-icon.success {
+    background: #edf9f1;
+    color: #198754;
+}
+
+.stat-icon.warning {
+    background: #fff8e6;
+    color: #d99a00;
+}
+
+.stat-icon.danger {
+    background: #fff0f1;
+    color: #dc3545;
+}
+
+.stat-icon.dark {
+    background: #f0f1f3;
+    color: #343a40;
+}
+
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.section-subtitle {
+    color: #89929d;
+    font-size: 0.72rem;
+    margin-bottom: 0;
+}
+
+
+/* =========================================================
+   EMPLOYEE OVERVIEW
+========================================================= */
+
+.overview-wrapper {
+    padding: 22px;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #edf0f3;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.overview-item {
+    text-align: center;
+    padding: 18px 8px;
+}
+
+.overview-item:not(:last-child) {
+    border-right: 1px solid #edf0f3;
+}
+
+.overview-number {
+    font-size: 1.45rem;
+    font-weight: 750;
+    line-height: 1;
+    color: #1f2937;
+}
+
+.overview-label {
+    margin-top: 7px;
+    color: #8a939e;
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+
+/* =========================================================
+   QUICK ACTIONS
+========================================================= */
+
+.quick-actions-wrapper {
+    padding: 22px;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    background: #fafbfc;
+    border: 1px solid #e9edf2;
+    border-radius: 10px;
+
+    padding: 11px 12px;
+
+    color: #374151;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.quick-action:hover {
+    background: #f4f7ff;
+    border-color: #d6e2ff;
+    color: #0d6efd;
+    transform: translateY(-1px);
+}
+
+.quick-action-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    border: 1px solid #e5e9ef;
+    border-radius: 8px;
+
+    color: #0d6efd;
+    font-size: 0.9rem;
+}
+
+.quick-action-text {
+    min-width: 0;
+}
+
+.quick-action-title {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 650;
+    color: #374151;
+}
+
+.quick-action-subtitle {
+    display: block;
+    font-size: 0.63rem;
+    color: #9aa3ad;
+    margin-top: 2px;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.table-card-header {
+    padding: 22px 22px 18px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.table-card-body {
+    padding: 0 22px 22px;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    color: #8a939e;
+    font-size: 0.65rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+
+    border-bottom: 1px solid #e9edf2;
+
+    padding: 13px 10px;
+    white-space: nowrap;
+}
+
+.table td {
+    color: #4b5563;
+    font-size: 0.78rem;
+
+    border-color: #f0f2f4;
+
+    padding: 13px 10px;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.table tbody tr:hover {
+    background: #fafbfc;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================================
+   PROFILE
+========================================================= */
+
+.profile-circle {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eef4ff;
+    color: #0d6efd;
+
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.user-name {
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: #374151;
+}
+
+.user-email {
+    font-size: 0.67rem;
+    color: #9aa3ad;
+    margin-top: 2px;
+}
+
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 4px 9px;
+
+    border-radius: 50px;
+
+    font-size: 0.62rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.status-active {
+    background: #eaf8ef;
+    color: #198754;
+}
+
+.status-inactive {
+    background: #fff0f1;
+    color: #dc3545;
+}
+
+.role-admin {
+    background: #fff0f1;
+    color: #b4232f;
+}
+
+.role-hr {
+    background: #eef4ff;
+    color: #0d6efd;
+}
+
+.role-manager {
+    background: #fff7df;
+    color: #9a6b00;
+}
+
+.role-employee {
+    background: #f0f2f4;
+    color: #59636e;
+}
+
+
+/* =========================================================
+   VIEW ALL BUTTON
+========================================================= */
+
+.view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    background: #212529;
+    color: #ffffff;
+
+    border-radius: 7px;
+
+    padding: 7px 11px;
+
+    font-size: 0.68rem;
+    font-weight: 600;
+
+    text-decoration: none;
+}
+
+.view-all-btn:hover {
+    background: #000000;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   EMPTY TABLE
+========================================================= */
+
+.empty-state {
+    padding: 45px 20px !important;
+    text-align: center;
+    color: #9aa3ad;
+}
+
+.empty-state i {
+    font-size: 1.8rem;
+    display: block;
+    margin-bottom: 8px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1199px) {
+
+    .stat-card {
+        min-height: 110px;
+    }
+
+}
+
+@media (max-width: 991px) {
+
+    .dashboard-header {
+        padding: 18px;
+    }
+
+    .stat-card {
+        padding: 17px;
+    }
+
+    .overview-wrapper,
+    .quick-actions-wrapper {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .admin-dashboard {
+        margin-top: 18px !important;
+    }
+
+    .dashboard-header {
+        padding: 16px;
+    }
+
+    .dashboard-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .dashboard-header .admin-badge {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stat-card {
+        min-height: 105px;
+    }
+
+    .stat-number {
+        font-size: 1.4rem;
+    }
+
+    .stat-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+    }
+
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .overview-number {
+        font-size: 1.25rem;
+    }
+
+    .table-card-header {
+        padding: 18px;
+    }
+
+    .table-card-body {
+        padding: 0 18px 18px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .overview-item {
+        padding: 15px 5px;
+    }
+
+    .overview-label {
+        font-size: 0.58rem;
+    }
+
+}
+
+</style>
+
+
+<div class="container-fluid admin-dashboard mt-4 px-3 px-lg-4">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="dashboard-header">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h2 class="mb-1">
+                    Welcome back,
+                    {{ request.user.get_full_name|default:request.user.username }}!
+                </h2>
+
+                <p class="mb-0">
+                    Here's an overview of your Employee Management System.
+                </p>
+
+            </div>
+
+            <div>
+
+                <span class="admin-badge">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Administrator
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         PRIMARY STATISTICS
+    ====================================================== -->
+
+    <div class="row g-3 mb-3">
+
+
+        <!-- TOTAL USERS -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            Total Users
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_users }}
+                        </div>
+
+                        <div class="stat-description">
+                            All registered users
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon">
+
+                        <i class="bi bi-people"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMPLOYEES -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            Employees
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_employees }}
+                        </div>
+
+                        <div class="stat-description">
+                            Registered employees
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon success">
+
+                        <i class="bi bi-person-badge"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- HR -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            HR Users
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_hr }}
+                        </div>
+
+                        <div class="stat-description">
+                            Human resource users
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon warning">
+
+                        <i class="bi bi-person-workspace"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MANAGERS -->
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            Managers
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_managers }}
+                        </div>
+
+                        <div class="stat-description">
+                            Reporting managers
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon">
+
+                        <i class="bi bi-person-check"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         SECONDARY STATISTICS
+    ====================================================== -->
+
+    <div class="row g-3 mb-4">
+
+
+        <!-- ADMIN -->
+
+        <div class="col-lg-4 col-md-4">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <div class="stat-title">
+                            Admin Users
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_admins }}
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon dark">
+
+                        <i class="bi bi-shield-check"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE -->
+
+        <div class="col-lg-4 col-md-4">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <div class="stat-title">
+                            Active Users
+                        </div>
+
+                        <div class="stat-number text-success">
+                            {{ active_users }}
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon success">
+
+                        <i class="bi bi-person-check"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- INACTIVE -->
+
+        <div class="col-lg-4 col-md-4">
+
+            <div class="stat-card">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <div class="stat-title">
+                            Inactive Users
+                        </div>
+
+                        <div class="stat-number text-danger">
+                            {{ inactive_users }}
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon danger">
+
+                        <i class="bi bi-person-x"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         EMPLOYEE OVERVIEW + QUICK ACTIONS
+    ====================================================== -->
+
+    <div class="row g-3 mb-4">
+
+
+        <!-- EMPLOYEE OVERVIEW -->
+
+        <div class="col-xl-6 col-lg-6">
+
+            <div class="dashboard-card overview-wrapper">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <div class="section-title">
+
+                            <i class="bi bi-person-lines-fill text-primary me-2"></i>
+
+                            Employee Overview
+
+                        </div>
+
+                        <p class="section-subtitle">
+                            Current employee status
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="overview-grid">
+
+                    <!-- TOTAL -->
+
+                    <div class="overview-item">
+
+                        <div class="overview-number">
+                            {{ total_employee_profiles }}
+                        </div>
+
+                        <div class="overview-label">
+                            Total
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTIVE -->
+
+                    <div class="overview-item">
+
+                        <div class="overview-number text-success">
+                            {{ active_employees }}
+                        </div>
+
+                        <div class="overview-label">
+                            Active
+                        </div>
+
+                    </div>
+
+
+                    <!-- INACTIVE -->
+
+                    <div class="overview-item">
+
+                        <div class="overview-number text-danger">
+                            {{ inactive_employees }}
+                        </div>
+
+                        <div class="overview-label">
+                            Inactive
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- QUICK ACTIONS -->
+
+        <div class="col-xl-6 col-lg-6">
+
+            <div class="dashboard-card quick-actions-wrapper">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <div class="section-title">
+
+                            <i class="bi bi-lightning-charge-fill text-primary me-2"></i>
+
+                            Quick Actions
+
+                        </div>
+
+                        <p class="section-subtitle">
+                            Frequently used administrator actions
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="quick-actions-grid">
+
+
+                    <!-- ADD USER -->
+
+                    <a href="#"
+                       class="quick-action">
+
+                        <div class="quick-action-icon">
+
+                            <i class="bi bi-person-plus"></i>
+
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <span class="quick-action-title">
+                                Add User
+                            </span>
+
+                            <span class="quick-action-subtitle">
+                                Create a new user
+                            </span>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- VIEW USERS -->
+
+                    <a href="#"
+                       class="quick-action">
+
+                        <div class="quick-action-icon">
+
+                            <i class="bi bi-people"></i>
+
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <span class="quick-action-title">
+                                View Users
+                            </span>
+
+                            <span class="quick-action-subtitle">
+                                Manage system users
+                            </span>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- DEPARTMENTS -->
+
+                    <a href="#"
+                       class="quick-action">
+
+                        <div class="quick-action-icon">
+
+                            <i class="bi bi-building"></i>
+
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <span class="quick-action-title">
+                                Departments
+                            </span>
+
+                            <span class="quick-action-subtitle">
+                                Manage departments
+                            </span>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- DESIGNATIONS -->
+
+                    <a href="#"
+                       class="quick-action">
+
+                        <div class="quick-action-icon">
+
+                            <i class="bi bi-briefcase"></i>
+
+                        </div>
+
+                        <div class="quick-action-text">
+
+                            <span class="quick-action-title">
+                                Designations
+                            </span>
+
+                            <span class="quick-action-subtitle">
+                                Manage job positions
+                            </span>
+
+                        </div>
+
+                    </a>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RECENT USERS
+    ====================================================== -->
+
+    <div class="dashboard-card">
+
+
+        <!-- HEADER -->
+
+        <div class="table-card-header">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div>
+
+                    <div class="section-title">
+
+                        <i class="bi bi-clock-history text-primary me-2"></i>
+
+                        Recently Added Users
+
+                    </div>
+
+                    <p class="section-subtitle">
+                        Latest users added to the system
+                    </p>
+
+                </div>
+
+
+                <a href="#"
+                   class="view-all-btn">
+
+                    View All
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- TABLE -->
+
+        <div class="table-card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                User
+                            </th>
+
+                            <th>
+                                Email
+                            </th>
+
+                            <th>
+                                Role
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Joined
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for user in recent_users %}
+
+                        <tr>
+
+
+                            <!-- USER -->
+
+                            <td>
+
+                                <div class="d-flex align-items-center gap-2">
+
+                                    <div class="profile-circle">
+
+                                        {% if user.first_name %}
+
+                                            {{ user.first_name|first|upper }}
+
+                                        {% else %}
+
+                                            {{ user.email|first|upper }}
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <div class="user-name">
+
+                                            {% if user.get_full_name %}
+
+                                                {{ user.get_full_name }}
+
+                                            {% else %}
+
+                                                {{ user.username }}
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+
+                            <!-- EMAIL -->
+
+                            <td>
+
+                                <span class="user-email">
+
+                                    {{ user.email }}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- ROLE -->
+
+                            <td>
+
+                                {% if user.role == 'admin' %}
+
+                                    <span class="status-pill role-admin">
+                                        Admin
+                                    </span>
+
+                                {% elif user.role == 'hr' %}
+
+                                    <span class="status-pill role-hr">
+                                        HR
+                                    </span>
+
+                                {% elif user.role == 'manager' %}
+
+                                    <span class="status-pill role-manager">
+                                        Manager
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-pill role-employee">
+                                        Employee
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if user.is_active %}
+
+                                    <span class="status-pill status-active">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-pill status-inactive">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+
+                            <!-- JOINED -->
+
+                            <td>
+
+                                <span class="user-email">
+
+                                    {{ user.date_joined|date:"d M Y" }}
+
+                                </span>
+
+                            </td>
+
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="empty-state">
+
+                                <i class="bi bi-people"></i>
+
+                                No users found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+{% endblock %}

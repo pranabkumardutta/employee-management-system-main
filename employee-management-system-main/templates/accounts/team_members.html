@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Team Members{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>My Team Members</h2>
+            <div>
+                <a href="{% url 'view-team-attendance' %}" class="btn btn-outline-info me-2">Team Attendance</a>
+                <a href="{% url 'view-team-leaves' %}" class="btn btn-outline-warning">Team Leaves</a>
+            </div>
+        </div>
+
+        <!-- Team Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-primary">{{ team_members|length }}</h4>
+                        <p class="mb-0">Team Members</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                    
+                        <h4 class="text-success">{{ present_today | default:"0" }}</h4>
+                        <p class="mb-0">Present Today</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-warning">{{ on_leave_today | default:"0"}}</h4>
+                        <p class="mb-0">On Leave Today</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-info">{{ pending_leaves | default:"0" }}</h4>
+                        <p class="mb-0">Pending Approvals</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Members Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Team Members</h5>
+            </div>
+            <div class="card-body">
+                {% if team_members %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Employee ID</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Today's Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in team_members %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <strong>{{ member.user.get_full_name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ member.user.email }}</small>
+                                    </div>
+                                </td>
+                                <td>{{ member.employee_id }}</td>
+                                <td>{{ member.department|default:"N/A" }}</td>
+                                <td>{{ member.designation|default:"N/A" }}</td>
+                                <td>
+                                    {% if member.today_status == 'present' %}
+                                        <span class="badge bg-success">Present</span>
+                                    {% elif member.today_status == 'absent' %}
+                                        <span class="badge bg-danger">Absent</span>
+                                    {% elif member.today_status == 'on_leave' %}
+                                        <span class="badge bg-warning">On Leave</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Not Marked</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'view-employee' member.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                        <a href="{% url 'employee-attendance' member.id %}" class="btn btn-sm btn-outline-primary">Attendance</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No team members assigned to you.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Team Activities -->
+        {% if recent_activities %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Team Activities</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% for activity in recent_activities %}
+                    <div class="timeline-item mb-3">
+                        <div class="timeline-marker bg-{% if activity.type == 'attendance' %}success{% elif activity.type == 'leave' %}warning{% else %}info{% endif %}"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ activity.employee_name }}</strong>
+                                <small class="text-muted">{{ activity.timestamp|date:"M d, H:i" }}</small>
+                            </div>
+                            <p class="mb-0">{{ activity.description }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-left: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 5px;
+    border-left: 3px solid #dee2e6;
+}
+</style>
+{% endblock %}

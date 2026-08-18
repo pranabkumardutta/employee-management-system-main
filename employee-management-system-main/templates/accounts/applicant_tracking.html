@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}Manage Applications{% endblock %}
+
+{% block content %}
+<style>
+    /* Subtle page background so the white data card pops */
+    body { background-color: #f8f9fa; }
+    
+    /* Strict Table Typography */
+    .ats-table th {
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: #6c757d;
+        font-weight: 600;
+        border-bottom: 2px solid #e9ecef;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+    .ats-table td {
+        vertical-align: middle;
+        padding: 1rem 0.75rem;
+        color: #343a40;
+        border-bottom: 1px solid #f1f3f5;
+    }
+    
+    /* Soft Pill Badges for Statuses */
+    .status-pill {
+        padding: 0.35em 0.8em;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 50rem;
+        display: inline-block;
+    }
+    .status-pending { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .status-reviewed { background-color: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+    .status-interview { background-color: #cce5ff; color: #004085; border: 1px solid #b8daff; }
+    .status-hired { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .status-rejected { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    
+    /* Sleek Action Buttons */
+    .btn-ghost {
+        background-color: transparent;
+        color: #495057;
+        border: 1px solid #ced4da;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+    .btn-ghost:hover {
+        background-color: #f8f9fa;
+        color: #212529;
+        border-color: #adb5bd;
+    }
+</style>
+
+<div class="container-fluid mt-4 mb-5 px-lg-4">
+    
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h3 class="fw-bold text-dark mb-1">Applicant Tracking</h3>
+            <p class="text-secondary small mb-0">Manage candidates, review resumes, and track referral pipelines.</p>
+        </div>
+        {% if pending_count > 0 %}
+        <div class="col-auto">
+            <div class="bg-white border rounded px-3 py-2 shadow-sm d-flex align-items-center">
+                <div class="spinner-grow spinner-grow-sm text-warning me-2" role="status" style="width: 0.75rem; height: 0.75rem;"></div>
+                <span class="fw-semibold text-dark fs-6">{{ pending_count }}</span>
+                <span class="text-muted ms-1 small">Pending Reviews</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card border border-light-subtle shadow-sm bg-white rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table ats-table mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Candidate Profile</th>
+                            <th>Contact Details</th>
+                            <th>Target Role</th>
+                            <th>Source / Referrer</th>
+                            <th>Current Stage</th>
+                            <th>Applied</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-bold text-dark d-block">{{ app.name }}</span>
+                            </td>
+                            
+                            <td>
+                                <div class="text-dark" style="font-size: 0.85rem;">
+                                    <i class="bi bi-envelope text-muted me-1"></i> {{ app.email }}
+                                </div>
+                                <div class="text-secondary mt-1" style="font-size: 0.85rem;">
+                                    <i class="bi bi-telephone text-muted me-1"></i> {{ app.phone }}
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <span class="fw-semibold text-dark" style="font-size: 0.9rem;">{{ app.job_title.title }}</span>
+                            </td>
+                            
+                            <td>
+                                {% if app.refer %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light border rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 24px; height: 24px;">
+                                            <i class="bi bi-person-fill text-secondary" style="font-size: 0.75rem;"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-medium text-dark" style="font-size: 0.85rem;">{{ app.refer.user.get_full_name }}</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">ID: {{ app.refer.employee_id }}</div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted fst-italic" style="font-size: 0.85rem;">External Career Site</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if app.status == 'Pending' %}
+                                    <span class="status-pill status-pending">Needs Review</span>
+                                {% elif app.status == 'Reviewed' %}
+                                    <span class="status-pill status-reviewed">Reviewed</span>
+                                {% elif app.status == 'Interview' %}
+                                    <span class="status-pill status-interview">Interviewing</span>
+                                {% elif app.status == 'Hired' %}
+                                    <span class="status-pill status-hired">Hired</span>
+                                {% elif app.status == 'Rejected' %}
+                                    <span class="status-pill status-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="status-pill bg-light text-dark border">{{ app.status }}</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-secondary" style="font-size: 0.85rem;">
+                                {{ app.applied_at|date:"M d, Y" }}
+                            </td>
+                            
+                            <td class="text-end pe-4">
+                                <div class="d-flex justify-content-end gap-2 align-items-center">
+                                    
+                                    {% if app.resume %}
+                                        <a href="{{ app.resume.url }}" target="_blank" class="btn btn-ghost btn-sm px-3 rounded-2" title="View Resume">
+                                            <i class="bi bi-file-text"></i>View File
+                                        </a>
+                                    {% endif %}
+
+                                    <div class="dropdown">
+                                        <button class="btn btn-ghost btn-sm rounded-2 px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-light-subtle">
+                                            
+                                            {% if app.status == 'Pending' %}
+                                                <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.7rem;">Initial Review</h6></li>
+                                                <li><a class="dropdown-item fw-medium text-primary" href="{% url 'update-applicant-status' app.id 'Reviewed' %}"><i class="bi bi-check2-circle me-2"></i>Mark as Reviewed</a></li>
+                                                <li><a class="dropdown-item text-danger" href="{% url 'update-applicant-status' app.id 'Rejected' %}"><i class="bi bi-x-circle me-2"></i>Reject</a></li>
+                                            
+                                            {% elif app.status == 'Reviewed' %}
+                                                <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.7rem;">Next Steps</h6></li>
+                                                <li><a class="dropdown-item fw-medium text-info" href="{% url 'schedule-interview' app.id %}"><i class="bi bi-calendar-plus me-2"></i>Schedule Interview</a></li>
+                                                <li><a class="dropdown-item text-danger" href="{% url 'update-applicant-status' app.id 'Rejected' %}"><i class="bi bi-x-circle me-2"></i>Reject</a></li>
+                                            
+                                            {% elif app.status == 'Interview' %}
+                                                <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.7rem;">Final Decision</h6></li>
+                                                <li><a class="dropdown-item fw-medium text-success" href="{% url 'update-applicant-status' app.id 'Hired' %}"><i class="bi bi-person-check me-2"></i>Hire Candidate</a></li>
+                                                <li><a class="dropdown-item text-danger" href="{% url 'update-applicant-status' app.id 'Rejected' %}"><i class="bi bi-x-circle me-2"></i>Reject</a></li>
+                                            {% endif %}
+                                            
+                                        </ul>
+                                    </div>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="py-5">
+                                    <i class="bi bi-folder2-open display-6 text-muted mb-3 d-block"></i>
+                                    <h6 class="text-dark fw-bold mb-1">No Active Applications</h6>
+                                    <p class="text-muted small mb-0">Candidate submissions will automatically populate here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

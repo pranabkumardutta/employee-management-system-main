@@ -1,0 +1,18 @@
+Hello {{ interviewer_name }},
+
+An interview has been scheduled for you to speak with {{ candidate_name }} regarding the {{ job_title }} position.
+
+Details:
+- Candidate: {{ candidate_name }}
+- Date & Time: {{ date_time|date:"l, F j, Y" }} at {{ date_time|time:"h:i A" }}
+- Location / Link: {{ location }}
+
+{% if notes %}
+HR Notes for Interviewer:
+{{ notes }}
+{% endif %}
+
+Please review their resume in the ATS before the meeting.
+
+Best regards,
+ATS Automated System

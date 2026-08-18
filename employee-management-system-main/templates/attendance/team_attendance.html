@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Team Attendance{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Team Attendance</h2>
+            <div>
+                <a href="{% url 'view-team-members' %}" class="btn btn-outline-secondary">Back to Team</a>
+            </div>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            
+            <div class="col-md-3">
+                <label for="search_name" class="form-label">Employee Name or ID</label>
+                <input type="text" class="form-control" id="search_name" name="search_name" 
+                       value="{{ request.GET.search_name }}" placeholder="Search...">
+            </div>
+
+            <div class="col-md-3">
+                <label for="start_date" class="form-label">Start Date</label>
+                <input type="date" class="form-control" id="start_date" name="start_date" 
+                       value="{{ start_date|date:'Y-m-d' }}">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="end_date" class="form-label">End Date</label>
+                <input type="date" class="form-control" id="end_date" name="end_date" 
+                       value="{{ end_date|date:'Y-m-d' }}">
+            </div>
+            
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+                <a href="{% url 'view-team-attendance' %}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+            
+        </form>
+    </div>
+</div>
+
+        <!-- Attendance Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-success">{{ summary.present_days }}</h4>
+                        <p class="mb-0">Present Days</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-danger">{{ summary.absent_days }}</h4>
+                        <p class="mb-0">Absent Days</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-warning">{{ summary.late_days }}</h4>
+                        <p class="mb-0">Late Arrivals</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-info">{{ summary.total_hours|floatformat:1 }}</h4>
+                        <p class="mb-0">Total Hours</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Attendance Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Team Attendance Records</h5>
+            </div>
+            <div class="card-body">
+                {% if attendance_records %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Punch In</th>
+                                <th>Punch Out</th>
+                                <th>Working Hours</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    {% for record in attendance_records %}
+    <tr>
+        <td>
+            <strong>{{ record.employee.user.get_full_name }}</strong>
+            <br>
+            <small class="text-muted">{{ record.employee.employee_id }}</small>
+        </td>
+        <td>{{ record.date|date:"M d, Y" }}</td>
+        
+        <td>
+            {% if record.login_time %}
+                {{ record.login_time|date:"h:i A" }}
+            {% else %}
+                <span class="text-muted">-</span>
+            {% endif %}
+        </td>
+        
+        <td>
+            {% if record.logout_time %}
+                {{ record.logout_time|date:"h:i A" }}
+            {% else %}
+                <span class="text-muted">-</span>
+            {% endif %}
+        </td>
+        
+        <td>
+            {% if record.total_working_hours %}
+                {{ record.total_working_hours|floatformat:2 }} hrs
+            {% else %}
+                <span class="text-muted">-</span>
+            {% endif %}
+        </td>
+        
+        <td>
+            {% if record.login_time and record.logout_time %}
+                <span class="badge bg-success">Complete</span>
+            {% elif record.login_time %}
+                <span class="badge bg-warning text-dark">Checked In</span>
+            {% else %}
+                <span class="badge bg-danger">Absent</span>
+            {% endif %}
+        </td>
+        
+        <td>
+            <a href="{% url 'employee-attendance-detail' record.employee.id %}" class="btn btn-sm btn-outline-info">View Details</a>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Attendance pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.start_date %}&start_date={{ request.GET.start_date }}{% endif %}{% if request.GET.end_date %}&end_date={{ request.GET.end_date }}{% endif %}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.start_date %}&start_date={{ request.GET.start_date }}{% endif %}{% if request.GET.end_date %}&end_date={{ request.GET.end_date }}{% endif %}{% if request.GET.search_name %}&search_name={{ request.GET.search_name }}{% endif %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.start_date %}&start_date={{ request.GET.start_date }}{% endif %}{% if request.GET.end_date %}&end_date={{ request.GET.end_date }}{% endif %}{% if request.GET.search_name %}&search_name={{ request.GET.search_name }}{% endif %}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No attendance records found for the selected period.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Individual Employee Summary -->
+        {% if employee_summaries %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Employee-wise Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Present Days</th>
+                                <th>Absent Days</th>
+                                <th>Late Days</th>
+                                <th>Total Hours</th>
+                                <th>Average Hours/Day</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for summary in employee_summaries %}
+                            <tr>
+                                <td>
+                                    <strong>{{ summary.employee.user.get_full_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ summary.employee.employee_id }}</small>
+                                </td>
+                                <td>{{ summary.present_days }}</td>
+                                <td>{{ summary.absent_days }}</td>
+                                <td>{{ summary.late_days }}</td>
+                                <td>{{ summary.total_hours|floatformat:1 }} hrs</td>
+                                <td>{{ summary.average_hours|floatformat:1 }} hrs</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
